@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appel – Présences</title>
+<style>
+:root{--bg:#e8f1f3;--card:rgba(255,255,255,.8);--ink:#14213d;--mut:#5b6577;--line:#d8dee6;--acc:#0f766e;--on:#fff;--P:#15803d;--A:#b91c1c;--R:#b45309;--J:#1d4ed8}
+@media(prefers-color-scheme:dark){:root{--bg:#0c121b;--card:rgba(24,32,44,.72);--ink:#e8edf3;--mut:#9aa6b6;--line:#2d3744;--acc:#2dd4bf;--on:#10151c;--P:#4ade80;--A:#f87171;--R:#fbbf24;--J:#60a5fa}}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);padding-bottom:84px;background:radial-gradient(900px 520px at 8% -8%,rgba(15,118,110,.32),transparent 60%),radial-gradient(800px 520px at 100% 2%,rgba(59,130,246,.26),transparent 60%),radial-gradient(900px 600px at 50% 112%,rgba(16,185,129,.24),transparent 60%),var(--bg);background-attachment:fixed}
+main{max-width:760px;margin:0 auto;padding:12px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+nav button{flex:1;min-height:64px;border:0;border-radius:0;background:none;font-size:13px;color:var(--mut)}
+nav button.on{color:var(--acc);font-weight:700;box-shadow:inset 0 3px var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(15,40,60,.08)}
+button{font:inherit;min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.big{background:var(--acc);color:var(--on);border:0;font-weight:700;width:100%;margin:8px 0}
+.dng{color:var(--A)}
+input,select,textarea{width:100%;font:inherit;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+label{display:block;font-size:14px;color:var(--mut);margin:6px 0}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.row>label.btn{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;min-height:48px;color:var(--ink);font-size:16px;margin:8px 0;cursor:pointer}
+.mut{color:var(--mut);font-size:14px}.sum{margin:4px 0 0}
+.st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.b{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.b button{min-height:52px;padding:0 2px;border:2px solid var(--c);color:var(--c);background:none;font-size:14px;font-weight:600}
+.b button.on{background:var(--c);color:var(--on)}
+.cm{margin-top:6px}
+.done{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}.done span{font-weight:700;color:var(--c);font-size:18px}.done button{min-height:44px}
+.li{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.li button{min-height:40px;margin-left:6px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+tr.al td{color:var(--A);font-weight:700}
+#tt{position:fixed;left:12px;right:12px;bottom:76px;background:var(--A);color:#fff;padding:12px;border-radius:10px;display:none;z-index:9;font-weight:600}
+.warn{background:var(--A);color:#fff;border-radius:10px;padding:12px;margin:10px 0}
+.auth{max-width:420px;margin:7vh auto 0;text-align:center}
+.logo{width:96px;height:96px;margin:0 auto 14px;padding:10px;border-radius:26px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 32px rgba(15,40,60,.28)}
+.logo img{width:100%;height:100%;object-fit:contain}
+.auth h1{margin:0 0 6px;font-size:27px}.auth .card{text-align:left;margin-top:18px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:8px}
+.seg button{border:0;background:none;min-height:44px;color:var(--mut)}.seg button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.link{border:0;background:none;color:var(--acc);width:100%;margin-top:4px;text-decoration:underline}
+.top{align-items:center;justify-content:space-between}
+#pr{display:none}
+@media print{
+ @page{size:landscape;margin:10mm}
+ main,nav{display:none}#pr{display:block}
+ body{background:#fff;color:#000;padding:0}
+ td,th{border:1px solid #999;font-size:11px;padding:3px;text-align:center;color:#000}
+ td:first-child,th:first-child{text-align:left}
+}
+</style></head><body>
+<main id="m"></main>
+<nav id="nv"></nav>
+<div id="tt"></div>
+<div id="pr"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ===== À REMPLIR UNE SEULE FOIS (Supabase > Project Settings > API) =====
+   Utilise l'URL du projet et la clé "anon / public". JAMAIS la clé "service_role". */
+const SUPABASE_URL='https://zyywovtekdyovxtypgvz.supabase.co';
+const SUPABASE_KEY='sb_publishable_5TBkm-G7vbYfA5G7hLN6TQ_nupLt39s';
+/* ====================================================================== */
+</script>
+<script>
+const $=s=>document.querySelector(s),K='presences_v1';
+const blank=()=>({classes:[],records:{},seuil:3,sessions:[]});
+let D=blank();
+let tmr;const toast=(t,ms=3500,ok)=>{const e=$('#tt');e.textContent=t;e.style.background=ok?'var(--P)':'var(--A)';e.style.color=ok?'var(--on)':'#fff';e.style.display='block';clearTimeout(tmr);tmr=setTimeout(()=>e.style.display='none',ms)};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const fd=d=>d.split('-').reverse().join('/');
+const LAB={P:'Présent',A:'Absent',R:'Retard',J:'Justifié'};
+const TABS={appel:'✔ Appel',hist:'🕘 Historique',stats:'📊 Stats',classes:'👥 Classes',exp:'⬇ Export'};
+const unl=new Set();let tab='appel',cur={cls:'',date:today(),ses:''},sc='',from='',to='';
+const cl=id=>D.classes.find(c=>c.id==id);
+const sorted=c=>[...c.students].sort((a,b)=>(a.n+' '+a.p).localeCompare(b.n+' '+b.p,'fr'));
+const key=()=>cur.cls+'|'+cur.date+'|'+cur.ses;
+const opts=v=>D.classes.map(c=>`<option value="${c.id}" ${c.id==v?'selected':''}>${esc(c.name)}</option>`).join('');
+const none=`<div class="card"><p>Commence par créer une classe dans l’onglet <b>Classes</b>.</p></div>`;
+const rec=()=>D.records[key()]||(D.records[key()]={k:key(),cls:cur.cls,date:cur.date,ses:cur.ses,st:{}});
+const recs=(c,f,t)=>Object.values(D.records).filter(r=>r.cls==c&&(!f||r.date>=f)&&(!t||r.date<=t)).sort((a,b)=>(a.date+a.ses).localeCompare(b.date+b.ses));
+function calc(c,f,t){const R=recs(c.id,f,t);return{R,rows:sorted(c).map(s=>{const o={s,P:0,A:0,R:0,J:0,n:0};R.forEach(r=>{const x=r.st[s.id];if(x&&x.s){o[x.s]++;o.n++}});o.taux=o.n?Math.round((o.P+o.R)/o.n*100):null;return o})}}
+
+function vAppel(){
+ if(!D.classes.length)return none;
+ if(!cl(cur.cls))cur.cls=D.classes[0].id;
+ const c=cl(cur.cls),r=D.records[key()],st=r?r.st:{},n={P:0,A:0,R:0,J:0,'':0};
+ c.students.forEach(s=>n[(st[s.id]||{}).s||'']++);
+ return `<div class="card"><label>Classe<select id="ac">${opts(cur.cls)}</select></label>
+ <div class="row"><label>Date<input type="date" id="ad" value="${cur.date}"></label><label>Séance / matière<input id="as" list="sl" value="${esc(cur.ses)}" placeholder="ex. Maths 8h"></label></div>
+ <datalist id="sl">${D.sessions.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+ <button class="big" id="allp">✔ Tous présents</button>
+ <p class="sum">${n.P} présents · ${n.A} absents · ${n.R} retards · ${n.J} justifiés${n['']?` · <b>${n['']} non saisis</b>`:''}</p></div>`
+ +sorted(c).map(s=>{const x=st[s.id]||{};return `<div class="st"><b>${esc(s.n)} ${esc(s.p)}</b>${x.s&&!unl.has(s.id)?`<div class="done" style="--c:var(--${x.s})"><span>✔ ${LAB[x.s]}</span><button data-mod="${s.id}">Modifier</button></div>`:`<div class="b">${Object.keys(LAB).map(k=>`<button data-sid="${s.id}" data-s="${k}" style="--c:var(--${k})" class="${x.s==k?'on':''}">${LAB[k]}</button>`).join('')}</div>`}${x.s&&x.s!='P'?`<input class="cm" data-sid="${s.id}" placeholder="Motif (maladie, transport…)" value="${esc(x.c)}">`:''}</div>`}).join('');
+}
+function vHist(){
+ if(!D.classes.length)return none;
+ if(!cl(sc))sc=D.classes[0].id;
+ const R=recs(sc,'','').reverse();
+ return `<div class="card"><label>Classe<select id="sc">${opts(sc)}</select></label></div>`+(R.length?R.map(r=>{const n={P:0,A:0,R:0,J:0};Object.values(r.st).forEach(x=>x.s&&n[x.s]++);return `<div class="card"><b>${fd(r.date)}</b> ${esc(r.ses)}<br><span class="mut">${n.P} présents · ${n.A} absents · ${n.R} retards · ${n.J} justifiés</span><div class="row"><button data-edr="${esc(r.k)}">Modifier</button><button class="dng" data-delr="${esc(r.k)}">Supprimer</button></div></div>`}).join(''):`<div class="card"><p>Aucun appel enregistré pour cette classe.</p></div>`);
+}
+function filt(withSeuil){
+ return `<div class="card"><label>Classe<select id="sc">${opts(sc)}</select></label><div class="row"><label>Du<input type="date" id="ff" value="${from}"></label><label>Au<input type="date" id="ft" value="${to}"></label></div>${withSeuil?`<label>Alerte à partir de … absences non justifiées<input type="number" min="1" id="seuil" value="${D.seuil}"></label>`:''}</div>`;
+}
+function vStats(){
+ if(!D.classes.length)return none;
+ if(!cl(sc))sc=D.classes[0].id;
+ const c=cl(sc),{R,rows}=calc(c,from,to),tp=rows.reduce((a,o)=>a+o.P+o.R,0),tn=rows.reduce((a,o)=>a+o.n,0);
+ return filt(1)+`<div class="card"><b>${R.length} séance(s)</b> · taux de présence de la classe : <b>${tn?Math.round(tp/tn*100)+' %':'—'}</b></div>
+ <div class="card" style="overflow:auto"><table><tr><th>Élève<th>Prés.<th>Abs.<th>Just.<th>Ret.<th>Taux</tr>${rows.map(o=>`<tr class="${o.A>=D.seuil?'al':''}"><td>${esc(o.s.n)} ${esc(o.s.p)}<td>${o.P}<td>${o.A}<td>${o.J}<td>${o.R}<td>${o.taux==null?'—':o.taux+' %'}</tr>`).join('')}</table>
+ <p class="mut">Taux = (présents + retards) ÷ séances saisies. En rouge : ${D.seuil} absence(s) non justifiée(s) ou plus.</p></div>`;
+}
+function vClasses(){
+ let h=`<div class="card"><div class="row"><input id="nc" placeholder="Nom de la nouvelle classe"><button id="addc" class="big" style="margin:0">Créer</button></div></div>`;
+ if(!D.classes.length)return h;
+ if(!cl(sc))sc=D.classes[0].id;
+ const c=cl(sc);
+ return h+`<div class="card"><label>Classe<select id="sc">${opts(sc)}</select></label><div class="row"><button id="renc">Renommer</button><button id="delc" class="dng">Supprimer la classe</button></div></div>
+ <div class="card"><b>Ajouter un élève</b><div class="row"><input id="sn" placeholder="Nom"><input id="sp" placeholder="Prénom"></div><button id="adds" class="big">Ajouter</button></div>
+ <div class="card"><b>Importer une liste</b><p class="mut">Colle une liste (un élève par ligne : Nom Prénom), par exemple copiée depuis Excel, ou choisis un fichier CSV.</p><textarea id="imp" rows="4"></textarea><div class="row"><button id="doimp" class="big">Importer</button><label class="btn">Fichier CSV<input type="file" id="fi" accept=".csv,.txt" hidden></label></div></div>
+ <div class="card"><b>${c.students.length} élève(s)</b>${sorted(c).map(s=>`<div class="li"><span>${esc(s.n)} ${esc(s.p)}</span><span><button data-ed="${s.id}">Modifier</button><button class="dng" data-rm="${s.id}">✕</button></span></div>`).join('')}</div>`;
+}
+function vExp(){
+ if(!D.classes.length)return `${none}<div class="card"><b>Restaurer une sauvegarde</b><label class="btn" style="display:block;text-align:center;padding:12px">Choisir un fichier<input type="file" id="rs" accept=".json" hidden></label></div>`;
+ if(!cl(sc))sc=D.classes[0].id;
+ return filt()+`<div class="card"><b>Exporter la liste</b><p class="mut">Laisse les dates vides pour tout exporter. Le CSV s’ouvre dans Excel ; pour le PDF, choisis « Enregistrer au format PDF » dans la fenêtre d’impression.</p>
+ <button class="big" id="csv">Télécharger en Excel / CSV</button><button class="big" id="pdf">Créer le PDF (tableau de présence)</button></div>
+ <div class="card"><b>Mon compte</b><p class="mut">${esc(user.email)}</p><button id="lk2" style="width:100%">Se déconnecter</button></div>
+ <div class="card"><b>Sauvegarde de toutes tes données</b><p class="mut">Tes données sont déjà enregistrées en ligne : cette copie est un plus de précaution. Ce fichier n’est pas protégé : garde-le en lieu sûr.</p>
+ <div class="row"><button id="bk">Sauvegarder</button><label class="btn">Restaurer<input type="file" id="rs" accept=".json" hidden></label></div></div>`;
+}
+const cfgOk=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL)&&SUPABASE_KEY.length>40&&window.supabase;
+const sb=cfgOk?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+let user=null,ready=false,booted=false,mode=/type=recovery/.test(location.hash)?'recover':'login',lastEm='',lerr='',dirty=false,busy=false,sst='ok',lastUp=null,idle;
+const home=()=>location.origin+location.pathname;
+const ERR={'Invalid login credentials':'Email ou mot de passe incorrect.','Email not confirmed':'Confirme d’abord ton email : ouvre le message reçu et clique sur le lien.','User already registered':'Un compte existe déjà avec cet email. Connecte-toi.'};
+const NET='Connexion au serveur impossible. Vérifie ta connexion internet, ouvre l’appli depuis ton lien Netlify (pas depuis un aperçu ou un fichier reçu) et vérifie que ton projet Supabase n’est pas en pause.';
+const isNet=m=>/NetworkError|Failed to fetch|Load failed|fetch/i.test(m||'');
+const em=e=>ERR[e.message]||(isNet(e.message)?NET:/signups not allowed/i.test(e.message)?'Les inscriptions sont fermées.':/password/i.test(e.message)?'Mot de passe trop faible (8 caractères minimum).':/rate|seconds/i.test(e.message)?'Trop de tentatives, réessaie dans une minute.':'Erreur : '+e.message);
+const ssText=()=>sst=='ok'?'☁ Enregistré':sst=='wait'?'⏳ Enregistrement…':'⚠ Non enregistré';
+const showSt=()=>{const e=$('#ss');if(e)e.textContent=ssText()};
+async function flush(){
+ if(busy||!dirty||!user)return;busy=true;dirty=false;
+ const{data:r,error}=await sb.from('app_data').upsert({user_id:user.id,data:D,updated_at:new Date().toISOString()}).select('updated_at').single();
+ busy=false;
+ if(error){dirty=true;sst='err';toast('Non enregistré : vérifie ta connexion internet.')}else{lastUp=r&&r.updated_at;sst=dirty?'wait':'ok'}
+ showSt();if(dirty&&sst=='wait')flush();
+}
+const save=()=>{dirty=true;sst='wait';showSt();flush()};
+const bump=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(dirty){bump();return}sb.auth.signOut()},9e5)};
+async function loadData(){
+ ready=false;lerr='';render();
+ const{data,error}=await sb.from('app_data').select('data,updated_at').maybeSingle();
+ if(error){lerr=isNet(error.message)?NET:/app_data|relation|schema/i.test(error.message)?'La table « app_data » est introuvable : exécute le script SQL dans Supabase.':'Chargement impossible : '+error.message;render();return}
+ D=Object.assign(blank(),data?data.data:{});lastUp=data?data.updated_at:null;sc='';cur={cls:'',date:today(),ses:''};ready=true;render();bump();
+}
+async function refresh(){
+ if(!user||!ready||dirty||busy)return;
+ const{data}=await sb.from('app_data').select('data,updated_at').maybeSingle();
+ if(data&&data.updated_at!==lastUp&&!dirty&&!busy){D=Object.assign(blank(),data.data);lastUp=data.updated_at;keep()}
+}
+async function logout(){if(dirty)await flush();await sb.auth.signOut()}
+async function doAuth(){
+ const email=$('#em').value.trim(),pw=$('#pw').value;
+ if(!email||!pw)return toast('Écris ton email et ton mot de passe.');
+ if(mode=='signup'){
+  if(pw.length<8)return toast('Mot de passe : 8 caractères minimum.');
+  if(pw!==$('#pw2').value)return toast('Les deux mots de passe sont différents.');
+  const{data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:home()}});
+  if(error)return toast(em(error));
+  if(data.session)return;
+  if(data.user&&data.user.identities&&!data.user.identities.length)return toast(ERR['User already registered']);
+  mode='login';lastEm=email;render();toast('Compte créé ! Un email de confirmation vient de t’être envoyé : clique sur le lien, puis connecte-toi ici.',10000,1);
+ }else{
+  const{error}=await sb.auth.signInWithPassword({email,password:pw});
+  if(error)toast(em(error));
+ }
+}
+async function forgot(){
+ const email=$('#em').value.trim();if(!email)return toast('Écris d’abord ton email dans le champ ci-dessus.');
+ const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:home()});
+ error?toast(em(error)):toast('Si ce compte existe, un email de réinitialisation vient d’être envoyé.',8000,1);
+}
+async function newPw(){
+ const a=$('#np').value;if(a.length<8)return toast('8 caractères minimum.');if(a!==$('#np2').value)return toast('Les deux mots de passe sont différents.');
+ const{error}=await sb.auth.updateUser({password:a});if(error)return toast(em(error));
+ mode='login';toast('Mot de passe changé.',4000,1);loadData();
+}
+const LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAMAAABrrFhUAAAAYFBMVEX////+/v79/f38/Pz7+/v5+fnz8/Pp6enj4+PS0tK9vb2xsbGgoKCRkZGFhYVvb29OTk46Ojo1NTU0NDQzMzMyMjIvLy8rKyskJCQaGhoODg4FBQUDAwMCAgIBAQEAAAD0bYfaAAAXXElEQVR42u2diXqjug6AvWDCvoZ9e/+3HEk2JGmz0KbtJCS695uTIKDxjyzbsmwYe8tb3vKWt7zlLQ8lwrIs8cLl55rCqxZeCObGSewyyV+SgJTcbaZpal2m1hDgW6stwmLx1HXdlDBrzemHOrORKgAAkqEb+zFlgt8+m+2C0NmSv+CWYsnUDesswGIeVJc22BIBaXFvmvq+C5i6SYvbFVSXqd2SDQguWVCiAaibhZLMhdoydlOwyl88SR3gULFVNiUAYgWArh/6bQFABpKlYAFihcOwy6nrsQpsqs8AnaF1AMBLgBMcWn9j3UbO+EoAUrFdurUK8BUAXGCj6Un5qgCgEnAAwF4ZAHsDeAN4A3gDeAN4A3gDeAN45CG+lOJOAEIIfk7EM/QExfLPL1gAe3QL4EIwx/cd9oUByycAXDmOszsrzi4ZvAceDWKAy2+nqfFvR/guAhDMbS/LMH3l3v/h+dsNxi2bHRd3AACE1UV55CogJPPGru+7r1TUMwCGMYCR71lR6pHDQdICAMMw3gtgmoLnbOzBBVAVGO+uAgG/YAH8seOhwkIn2IGjstidFvCUgT/owEjmxNPkcPmSAKAsXDF/mlz2mgDIEfIAAYjXBaAt4A3gRnMhXhcANGSSus38VQEoaCk8FxHQJOcLAmBh07WxLSR/SQCKedM0jFPELMFeE0AMA6ZuKC2dF/VyACwWD93Qj5XFxYtWgcBkBsrXrAJS2gk4gSU39PU6QoIpP+4bxcWPtwL8KQBgV8huG9v83J8CIKSEDiZ/BgBQC5yfBsDxfAsQ8GcAINjXAEhLWjdEMdt1dFx6gwDWiF+b3uUGAagwuilxN43TFLMNAkCPOa2QYer7WolNAqi76pY03TiN43LTzQFw7Wuy29nQu+y7KWXP0Qx+GUC/u/VnVYorjzxm8Y0C4IJfFiksboe49myrPgAsgF8NMZqJKCUfBYCwxEf5RQBoHZZSCnqC/x8ATowMztmfuUD4aQDLlY8wGAIAfee7n8UWy9P5JQCPIRjvOCveYW3opgFI5iVnpBlfBcAFwewu63UAfGyordP8vtezAIu9AWwRAD8U4UbqzlYtAIrNpYWdPvmSALD89LstdT67eftVAPp2XhjsbuaDbBWAkDKGPl7jCVudE75xAAJnukfc0qCsP0tWpcvP3qoFKBYPPYYj2+ajtE17tM59uwCisZuGoXHUpzidCofmBSwANwAZzq/3CKdmCxaAbRm/8NfBB7KwnabU4Zb81PvfCgC9DoKfj0QBATfwrEPO29GoeDMWgL/sc4QPxVKWwuUrUuFKMRK+PQCMKfsbizSeAQCFUW9EUYVUcdOUgbtSlqmpJwBAP8e6MYqBho4Cem3XnVnC1R19ov91/lzKxwfAwX0Fzg0CnKty6Hro7K2ScXoeAIKFnV7gdxUAs6txmLouCcLghoRB1I/LWplHB4CrE3GBX2VfD2VY8OMwqS9Yc1NnMhaA22NpAHKuSRQUncdQFgJQZhYH+gwHALgwjrnjFCwPRtDs8I8DoH0Mh2HobsziWcJD809ty5JXxVK2gifnU44OtIe2RADSBIKVxP1/lMYhQYkWYOlWk1sKABglDDBtiQCk0jl0Uin5awBGAnD1zlAeL06i23+fawvQdk6/PZjAypdGJpncZRAN/9htYz7hlWgBc6uD98H1sfLINH8BAAcjxCpQ3KgCgitTZW7dzw+CaBxjF0sl+S4IkrENA6W70n6QTXEQEm3JHHAYHShtvC0q62kfhB4p8cpoGuOAisyZh+6lGbxfcIJ+2w/NihWe0Mm7vSGAYBmm6XRTiDXdwkESJi21O13kVLcSMSpp+pi0tDGiZDmMp2elvhIPuFqZ4NceE4t/PJrB3G6KfiqjQLB06IaxG0JdRm/AnB0zIJa4byjQGaJFOYBShwskXjnBlTGWcVaO3QwAvoI+/nkAXEAliMQPrUUGABMWY5oB4EMcFwtIQDl1BwvoSTkDmJXy6MoFwJHyF7wAWMCdlUvoRkDJGQB8hP8vAKQ1K7EYWrkAOKdcAOivyZHyWPiPAeB33eNwNRRD7/dJ4ukyNnJuA0gZnShbe7kS0cX6m6s9QucsVw4H5a9YwD21iAnPN1Jhswq/lA54kbGAQCsLrUzOKs2ViX9QAoBQn4tc+94oj+T+dvFHAHARz3s9tMPQD+PYlPilbNDLw3Otq7pG5UjaE+XU1ebKcejHfmr1t3pEAONQ63PbccTbth/yImvv7n01fwIAdFbiKsvzPNtn7Ui22qQZSFobAGWe7/ekHPtubNI8A/2iTOFLTlcOeGWBl1akHIYKb5SnLZYflPRXjMCn8iEAYJdXA8AyTv04HAEg6Uoo/r7IsRhDb5QGwNSXeCkAmDq0gCYr98V+Vo5VilfibSe8MiOSRoq8egwAUA0BwF7/UiwjWLkBMILdgt8rSDK08k9KDQDNY8B9NwhAkVUjWUBP96XbjiMq9yfyiAD0M18eMklflBrAsXI2j7HKT67MCvxmlNMMQH9rUfnIAPY5zgWB1FT+tNKBoobKv88a/bXOqB6jEo+UVMZ8VuYFVIHcXAlK4mGUTf7gFoCeDswZvCGUAcpY7slb7TWAvfZfaa6VGTi/fZ4XhanXxrchDX0fulNGSsIA3rF4fAC6umNpsVUoTgRLVuxnFrrcx0UizXwTc2w5C499MICHBHAQeH5Fcebg/kuSXzv/1wCILw0OLwD4USn+EgCFaNbeGONgUsZV/vmH5j8LoPgjADjEcjyHSXUj/qeDgPqiuMLunK7lfyi/AYBLoeKub6OVN4hilIpyI6qieH4AAiPZ0CWdQtfzbs6BefR6oFmqfBMAZNl3XdfjRMBqGbCjOm4CAOdWjVs7rJwG0yO6pVP7twBWD4aupLB+BqDMS59iPwj8WxL4jY5c/AcAOGRaB0BaQnwBAHdqmgVaZ0L7vuv7HtdrjkO1/ysAxWwBFCTkN+IVmMS6vhkUku2iJLSZsm63g0rV/8kJ4hgjK808kxRXfiNjO+fyrhLnOkLzBOWqyhXTUpj6MHT7IxPQ48OU/rp7ff4vrtv04pzS2a4wl9bKgLOQS0coy7I/dAAUITDOd4o83/cuiO/FZvZB/MZgSFqUDWzFZP2HEZwR+vj5oPl6eticfTjDKD+dbgCMPYZYscG+1WBhOz1FF/ZiuBMAeFchMSqMMcFir0dERTkLfpypLAdptI9f8fTDuaAwX4osM6EFcxKdpsfCeETHF8HtTuR7x/FGQz1O4KjjC2W8EwAXtEyCosJgAfrppPMiubRI8R/96PBjktLRPK9AkxZgNtlycgKVCP8FqWBoBTQrGGCk+wobPLoPHIS7pHMEbZiGAQs/YBXwLlYBnHCgN5PJXwEATaylR4Mm3AG/O5oThd0stu0IB4p5kbr2jhb521GdlbHn7BwvLqpEHyVNEuv/ukGCNaqKfRdOirC9B42XFlkJd3HTMt/rAGvf636od/U30ix0eikB4G4LmJ0gtko0AgYAs8d1chhShQbAspA4qveBuSyokiN/kiwzX05SIkdTADCVCLONKgDgoC4/hElJ/I9ThscpK4r5cRLZX2oFvgLA7PZe60q8JwCc+7EeJMLHEGMlCIDv9MgxqWPJnDAOHcHjDA5EO+6gIo859+C/nmTevooVswM8iYUl3EeJXVLiXRy0gH1eUzp+TFunuJZ1xUtdz+3QACx7zdj/XEfISnWC4ICZRpWpAvDYaaqspI8zAOakNAtWZi6z47qsY8HcoqrqdMfcDDVgAQEcTwBIUnpMRXWFXwBvhOtNvVLfBQHQ9FE6d4SuBLAEDG6ksK53hcM7RlPVcU8wWwBgqYvDx9wYL3zMysSGguM8WuAFULGLBACk0LUjANCZKlwAgBRAmVYB4xECsC0R1QsAHW6tPAv6q9Z9U9tOOyQrdui5JA3O2ZiGiOaxsNRyR8GCtD6xAEUhhAifvF9hRBweOjj2kgAAEWMBWaSYW0E18SqDM2jgH9+Fsh8A/OBweJjukqNWGLqDOTzh2aWQ6R4B0A8qqGMO3i8HawEj/gBAIDkLawic5FfGiAhACEiCXwFQN/Ud0o2YyzOaKgBdGGoFPPROcTpXgZwA7MhkkkpbQJFD/a+KDwDoNzlxWSGAEgd8M4AASmvH7uwD9roKoP+/rwoItbtLqrEbaS4fMOCAwPgAcncHH6AbMHKCBfp3Dwqe5dDvycoTANwNA5uDRyBHUULTWoXoUhEA+EPm7DSArKCZpdw9bY2/ReDOPRsrSnQZ5yqQHZwgOET9EZ/V7ATh4ZXk36p9BW0a9GqyDz6g8qnvkLrcTuqi2rtcxboqoWnJ2QKIcB2Sr9nds3masOZlHt8S6VLkNKHfk2cHABgm11WgTPFZEYA8xcNQRBVArziQUBXyD06whGcPjUABT567eJJgnrnlPnXBuxgf0NJAQGcT+tBEnJc1b/C8720NfOkJUoKIBiCVQw7fz81Hz432jrR1HDmuEugVOu6OenwEQBoAUgZQb6DhQxOADi5tDggdILilBKOCHrGS1BXOC0wn6AccD3Wjx/6jwGDQjAWgH0iZDtXSrdhly+yCv1+2wQrrIvGwm2t7CTpIrO7wWHU/ALwjfrex1xfgScpNKrIkQJMDG7abLYDSKzASN6RxEp+RJE7+5t28p3ODUKDQSJQvH+MiMsdCKHWZYyuR5NQW5GkURtAo0oVxCU83DkNwF0WZgCLGOfZq1uCpenjZHtrfK+149CdvafkwOZpXmBSGUhXLamJw/uZDTUOGCvPG9hREyPdwAcYSshKPYXZEXZeEEk8qqCMJH6j/hwf2BwDaBup9eU6Kugt/H4C0cNmcqQJzuDpbkh2WT0cHC/OFAiImbwL/g0cprEpJFZhSooeYRDUjVHlmgiX7k9Hg2WiPYMFdFsDZCh8qxGFyFPM9Ls9kX5rb0JPIxZfD4i1FAnTmjHd2NAsdx+keC8BQ8+0mROhhREaD0+rPwqIFGH1R5pWP8ZSdOvtL7wSwtm1sPo4G/4gAhVArb26JfhwAZ2FK8blb0s6TozgztFTZ358WMzNDmKaq5I8DgP6xv3YweDoazPZ/KXo0eMFY7wKAS0VL11kh1VEz/J8AsJ8HIHBTiGbV9GihJ0dJNgOAW2gBDQyybo6F5Mnk6KYsYFqzPbEQenK0MZOjWfazyWH/CwBfC2COJsQldYSyrVgAX28BlpkczczU5ssB0AGVmLoAf5sh9RAAKKAi+Dwa1BOEaAfF/mhim9Km9fS3XvNCZy6Zw3QmjIszPTleaC+CIx/833yn/Ez66SMA+DgcXlL7Kc89L03ef0Vlzeo575/WEM2LAmgW5ejK/YmSKtZyZXZczR4QQJEuKz90MZb0odOVH6fK7IqyztEEMjPmaPPjBPLHBDBS1mST0si+6nEp0NjrcVLeDMNh7U9WDbSGaNAA9vrKBcA4kNQZhQMaCoFNbXGccP8gAIQ4rgIUrBtwgRcGPqq+p7VQBACLMVLGzgygp4VT5uLWKHNjATjhMIw1rUFJ5yv14pGHAoCbui9rhnINYMSVUejvKnrEQ4dLw3BxoA5kNflB2XeDaUNbPdPWZlpJ5qEBgN9sjPJovJlnDwJAMBHrFZ60yNNYQKHXdtJyt9EsDy0NgFavB63RxGEkcaKc2rKcr0QDmdeOGh+wfuXoH1YBJt1DUk4y9bhCOtHfAlwMOYxdcF5J5tEflBjiTRdlj6tpw1k5oLI4zQC6tnb4D53gydRcfLJE3OnQCU7dblb2eh8AEhfXAwMBM8NHa+T7eSMRh6Isw+QdXbkoV8X0/gyA7hFqUSLRZcRNGYQlXHzxzzh1Dr5rQYkZgFGOlOqmX8SAV2oA+A2UvY75e3iuubKfUnEyk/cwAA55qWwGgJFa2qBDA8DKah0sQJJyBqCViwUIUs4A8Fw1W0DKVs/k/TcAPVT6rj8CgLtwzQBAOWLWogbQd/B1HGYAPW6h0M8AOkxC7/sZACaEovLxAYCfo91glNkPi2SxAHL0iQFgMkwWC5g+KqfpYAEkqy1A/CcAirvhOEa+72JeFxd2rLeIsCl4IF2/nDJQcopl2r4ftFNM+0BwKVw/iAK8clb6YRzpTSLAJfh+BLf1Vr4/BQapigfgiawVu//8IAAulN5JSq9ToKewxBa5VOjqk+O8Nrs1Sawc56G8LjxJ6Yu7VAd9aeajbNUhP/3mDxGKLOB7r9z5PgCpBO4lJm1Fv1TSpqrwTe8IJiVuGGYps2uPUBKT9JALALCU5U+RtM36FqFw85iSUlw5vmnQrnvHUnItAHj08Zi4ZzY6/WUAWHl9pvTqW7OdnmV2jJNC4oZhav5RUmcpWvMj87HxMNuH4cwcAqC9tBAKbaa29nlyIRW2Kq33vVfvfdsHgOG706UNFU93TCP1bgbA9N5Kh7R+3MUWAKhlv8Gv7SdILzoCApklv+4Hcbbp2QFIajjHsXG+kSTCoco+OwALStBBN6LZfQOAYE7cPL0FQB9sGLE/8mUAgu8q6HZ238kwehQAOEDz67GNd8L6cimw8W6Hbqq+kUP5MAAEtyjLDlqer1sA+g/wIM3uO+3go1gAp10wcdWs/LoFRFPbd0Ot2BP7AC6x44Xzu/zrPsClANR3RhIPA4DpN7p/b7c5KERa16GQT2wB9wn8CFt9Kwl9IwCgSw//t14XAI7PvzWK2gyAO2znDeAN4A3gDeAN4A1g2wD45d/xAgCwhySsS92klwBAyZEX4tOvUAXMVJP1qgA4bbWVeOxsKjmMotxp2DYAvstxdyL/0gnhMF140dI2AGDIFLdmapIL0uGrF/mWAcR9N4z9xf2b2uQwobBNACFuzdTXzm73aQURHWGHuYgtAhDcMSHTyw3lCa0/BcDv3A5gXcDQS5sqYudfNH769/8cACaR/TIAgfkMO5ut+jt/DQBngcQvbxnAJb0Sbl3awU8D4JesTgsU3XXYrzsKzlbXs58F0O1u/T0nadvEYZZgDyI/CqDq3Bt7+jgFZt2llpCbBFBPbdNek6adaItBlymxRQBJXTfXpK7bvkcE3n2vDntMAHDAviXKxVfjjq3DNlgFVrXQOqE22qQTnHt51xpBaQk/iWEoagn+khYg6SXwmB0rXrMKgBVACyi/Oa+7AQAPKG8AbwBfAGB9AwBnnG8DAJdcMW+K+JcAcGFJsREAOMYODuawDoCwGHV7+QaqgMW8qh3S3WzSBoAtreuvz7CfyQdAB+0SAB1qPHq5tAZQXL+/mzR1bAv+HADwZQTyEgALg81dT+8p56Z6s2SsvKvS6Pe1yyexAKnERQuQLBoQAL4MxCwwQgC3Xp/RD99cE/F/LEAyJ7sIwAcLaKdKmZWBZAFwaLgkMPAfaU/j1n1cEzgFIFnc4vLfo4mjgxMUVqKnHC3jBoUU7vUK4NEUzVjb/DkA4KziOHTj4XUfx05QcBXEkfelFk0meopGPUcVAJOG4nd6efjnjpBe3naySkVcfdejUsKOEtw72HoiAFM3JOeqAAAQSn3pZQnQd7TM+P9ZqkA0nb7z6MQHQCW4tSfCh24wbdgAHaVHMIALc5IfnOAuxRXwS2fvw2CIfadL+yB9IL4GABTUDuLgaDniJwBPK7iX0LnZwlMApqpKtj0A63qC0LdRtrLY1gBgYxUWJQxKPr2qWIngdPnhaZLpVgCYHT6Sc8q4b52LnmobAPC9H7S99BR/fg1R3F1+z9lmAGAoq4dBy9mR2xjb11zEJgBYzOnpxY/hmRfzephbe2kFonXYQuOZAUDrdtkHMEtCD/dCzEZuAgD2SO24quMdFvWDKB21xT1dzo1nxCYAYPROv97484OmvKXg8ntw7HYInr4ZxB0Vcfcrecbbc27jmD25FNKAVmLTPUGKdeKWaZdfVVe7YtsAEnqXPW4tO34u/tClj5TU9msAuj51L4jNFOcbBqCWIMjFMyTbskixIye4u/ROO862LdBCqjAJLfa6wo/+fVEC0pKvXP63vOUtb3nLWx5K/gHxXlFUjLvwyQAAAABJRU5ErkJggg==';
+document.head.insertAdjacentHTML('beforeend','<link rel="icon" href="'+LOGO+'">');
+const brand=(t,sub)=>`<div class="logo"><img src="${LOGO}" alt="Electron"></div><h1>${t}</h1><p class="mut">${sub}</p>`;
+const authUI=()=>`<div class="auth">${brand('Appel · Présences','Ton registre de présence, protégé et disponible sur tous tes appareils.')}
+<div class="card"><div class="seg"><button data-at="login" class="${mode=='login'?'on':''}">Connexion</button><button data-at="signup" class="${mode=='signup'?'on':''}">Créer un compte</button></div>
+<label>Adresse email<input id="em" type="email" autocomplete="username" inputmode="email" placeholder="prof@exemple.com" value="${esc(lastEm)}"></label>
+<label>Mot de passe${mode=='signup'?' (8 caractères minimum)':''}<input id="pw" type="password" autocomplete="${mode=='signup'?'new-password':'current-password'}"></label>
+${mode=='signup'?'<label>Répète le mot de passe<input id="pw2" type="password" autocomplete="new-password"></label>':''}
+<button class="big" id="au-go">${mode=='signup'?'Créer mon compte':'Se connecter'}</button>
+${mode=='login'?'<button class="link" id="au-forgot">Mot de passe oublié ?</button>':''}</div>
+<p class="mut">🔒 Tes données sont privées : seul ton compte peut les lire.</p></div>`;
+const recoverUI=()=>`<div class="auth">${brand('Nouveau mot de passe','Choisis un nouveau mot de passe.')}<div class="card"><label>Nouveau mot de passe<input id="np" type="password" autocomplete="new-password"></label><label>Répète-le<input id="np2" type="password" autocomplete="new-password"></label><button class="big" id="rc-go">Enregistrer</button></div></div>`;
+const loadUI=()=>`<div class="auth">${brand('Appel · Présences',lerr?esc(lerr):'Chargement…')}${lerr?'<button class="big" id="au-retry">Réessayer</button><button class="link" id="lk">Se déconnecter</button>':''}</div>`;
+const cfgUI=()=>`<div class="auth">${brand('Appel · Présences',window.supabase?'Configuration à terminer : ouvre le fichier et remplis SUPABASE_URL et SUPABASE_KEY tout en haut.':'Impossible de charger le service en ligne. Vérifie ta connexion internet.')}</div>`;
+const topbar=()=>`<div class="row top"><span id="ss" class="mut">${ssText()}</span><button id="lk" style="min-height:40px;flex:0 0 auto">Déconnexion</button></div>`;
+function render(){
+ if(!sb){$('#nv').innerHTML='';$('#m').innerHTML=cfgUI();return}
+ if(!booted||(user&&!ready&&mode!='recover')){$('#nv').innerHTML='';$('#m').innerHTML=loadUI();return}
+ if(mode=='recover'){$('#nv').innerHTML='';$('#m').innerHTML=recoverUI();return}
+ if(!user){$('#nv').innerHTML='';$('#m').innerHTML=authUI();return}
+ $('#nv').innerHTML=Object.keys(TABS).map(t=>`<button data-t="${t}" class="${t==tab?'on':''}">${TABS[t]}</button>`).join('');
+ $('#m').innerHTML=topbar()+({appel:vAppel,hist:vHist,stats:vStats,classes:vClasses,exp:vExp})[tab]();
+}
+function keep(){const y=scrollY;render();scrollTo(0,y)}
+function parse(t){return t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{let p=l.split(/\t|;|,/).map(x=>x.trim().replace(/^"|"$/g,'')).filter(Boolean);if(p.length==1){const w=p[0].split(/\s+/);p=[w[0],w.slice(1).join(' ')]}return{id:uid(),n:p[0]||'',p:p.slice(1).join(' ')}}).filter((s,i)=>s.n&&!(i==0&&/^nom$/i.test(s.n)))}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function readFile(f,cb,enc){const r=new FileReader();r.onload=()=>cb(r.result);r.readAsText(f,enc)}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id=='lk'||b.id=='lk2'){logout();return}
+ if(b.id=='au-go'){doAuth();return}
+ if(b.id=='au-forgot'){forgot();return}
+ if(b.id=='rc-go'){newPw();return}
+ if(b.id=='au-retry'){loadData();return}
+ if(d.at){lastEm=($('#em')||{}).value||lastEm;mode=d.at;render();return}
+ if(d.t){tab=d.t;render();scrollTo(0,0);return}
+ if(d.mod){unl.add(d.mod);keep();return}
+ if(d.s){const r=rec(),x=r.st[d.sid]||(r.st[d.sid]={});x.s=d.s;if(d.s=='P')delete x.c;unl.delete(d.sid);if(cur.ses&&!D.sessions.includes(cur.ses))D.sessions.push(cur.ses);save();keep();return}
+ if(b.id=='allp'){const r=rec();cl(cur.cls).students.forEach(s=>{const x=r.st[s.id]||(r.st[s.id]={});if(!x.s)x.s='P'});if(cur.ses&&!D.sessions.includes(cur.ses))D.sessions.push(cur.ses);save();keep();return}
+ if(d.edr){const r=D.records[d.edr];cur={cls:r.cls,date:r.date,ses:r.ses};unl.clear();tab='appel';render();scrollTo(0,0);return}
+ if(d.delr){if(confirm('Supprimer cet appel ?')){delete D.records[d.delr];save();render()}return}
+ if(b.id=='addc'){const v=$('#nc').value.trim();if(!v){toast('Écris d’abord le nom de la classe.');$('#nc').focus();return}const c={id:uid(),name:v,students:[]};D.classes.push(c);sc=c.id;save();render();toast('Classe « '+v+' » créée.');return}
+ if(b.id=='renc'){const v=prompt('Nouveau nom de la classe :',cl(sc).name);if(v&&v.trim()){cl(sc).name=v.trim();save();render()}return}
+ if(b.id=='delc'){if(confirm('Supprimer la classe et tous ses appels ?')){D.classes=D.classes.filter(c=>c.id!=sc);Object.keys(D.records).forEach(k=>{if(D.records[k].cls==sc)delete D.records[k]});sc='';save();render()}return}
+ if(b.id=='adds'){const n=$('#sn').value.trim(),p=$('#sp').value.trim();if(!n){toast('Écris au moins le nom de l’élève.');return}cl(sc).students.push({id:uid(),n,p});save();render();toast(n+' ajouté(e).');$('#sn').focus();return}
+ if(b.id=='doimp'){const l=parse($('#imp').value);if(!l.length){toast('Rien à importer : colle d’abord une liste.');return}cl(sc).students.push(...l);save();render();toast(l.length+' élève(s) importé(s).');return}
+ if(d.ed){const s=cl(sc).students.find(x=>x.id==d.ed),n=prompt('Nom :',s.n);if(n===null)return;const p=prompt('Prénom :',s.p);if(p===null)return;if(n.trim())s.n=n.trim();s.p=p.trim();save();render();return}
+ if(d.rm){const s=cl(sc).students.find(x=>x.id==d.rm);if(confirm('Retirer '+s.n+' '+s.p+' de la classe ?')){cl(sc).students=cl(sc).students.filter(x=>x.id!=d.rm);save();render()}return}
+ if(b.id=='csv'){const c=cl(sc),L=[['Date','Séance','Classe','Nom','Prénom','Statut','Commentaire']];recs(sc,from,to).forEach(r=>sorted(c).forEach(s=>{const x=r.st[s.id]||{};L.push([r.date,r.ses,c.name,s.n,s.p,LAB[x.s]||'',x.c||''])}));
+  dl(new Blob(['\ufeff'+L.map(l=>l.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'presences_'+c.name+'.csv');return}
+ if(b.id=='pdf'){const c=cl(sc),{R,rows}=calc(c,from,to);
+  $('#pr').innerHTML=`<h2>${esc(c.name)} – Feuille de présence</h2><p>${from||to?'Période : '+(from?fd(from):'début')+' au '+(to?fd(to):'aujourd’hui'):'Toutes les dates'}. P = présent, A = absent, R = retard, J = absent justifié.</p><table><tr><th>Élève${R.map(r=>`<th>${fd(r.date).slice(0,5)}<br>${esc(r.ses)}`).join('')}<th>Abs.<th>Ret.<th>Taux</tr>${rows.map(o=>`<tr><td>${esc(o.s.n+' '+o.s.p)}${R.map(r=>`<td>${(r.st[o.s.id]||{}).s||''}`).join('')}<td>${o.A+o.J}<td>${o.R}<td>${o.taux==null?'':o.taux+'%'}</tr>`).join('')}</table>`;
+  print();return}
+ if(b.id=='bk'){dl(new Blob([JSON.stringify(D)],{type:'application/json'}),'sauvegarde-presences-'+today()+'.json')}
+});
+document.addEventListener('change',e=>{
+ const t=e.target,i=t.id;
+ if(i=='ac'){cur.cls=t.value;unl.clear();render()}
+ else if(i=='ad'){cur.date=t.value||today();unl.clear();render()}
+ else if(i=='as'){cur.ses=t.value.trim();unl.clear();render()}
+ else if(i=='sc'){sc=t.value;render()}
+ else if(i=='ff'){from=t.value;render()}
+ else if(i=='ft'){to=t.value;render()}
+ else if(i=='seuil'){D.seuil=Math.max(1,+t.value||1);save();render()}
+ else if(i=='fi'&&t.files[0]){const f=t.files[0];readFile(f,x=>{if(x.includes('\ufffd'))readFile(f,y=>{$('#imp').value=y},'windows-1252');else $('#imp').value=x})}
+ else if(i=='rs'&&t.files[0]){readFile(t.files[0],x=>{try{const n=JSON.parse(x);if(!Array.isArray(n.classes))throw 0;if(confirm('Remplacer toutes les données actuelles par cette sauvegarde ?')){D=n;D.sessions=D.sessions||[];D.seuil=D.seuil||3;save();sc='';render()}}catch(err){alert('Ce fichier n’est pas une sauvegarde valide.')}})}
+});
+document.addEventListener('input',e=>{
+ if(e.target.classList.contains('cm')){const x=rec().st[e.target.dataset.sid];if(x){x.c=e.target.value;save()}}
+});
+document.addEventListener('keydown',e=>{if(e.key!='Enter')return;const i=e.target.id;if(i=='pw'&&mode=='login'||i=='pw2')doAuth();else if(i=='np2')newPw()});
+['click','touchstart','keydown'].forEach(v=>document.addEventListener(v,()=>{if(user&&ready)bump()},true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+window.addEventListener('online',flush);setInterval(()=>{if(dirty)flush()},20000);
+if(sb){
+ sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>{
+  booted=true;
+  if(ev=='PASSWORD_RECOVERY'){mode='recover';user=ses&&ses.user;render();return}
+  if(ses&&ses.user){if(!user||user.id!=ses.user.id){user=ses.user;if(mode!='recover')loadData();else render()}}
+  else{user=null;ready=false;D=blank();clearTimeout(idle);$('#pr').innerHTML='';if(mode!='recover')mode='login';render()}
+ },0)});
+ setTimeout(()=>{if(!booted){booted=true;render()}},4000);
+}
+render();
+</script></body></html>
