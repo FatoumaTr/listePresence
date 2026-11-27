@@ -3,17 +3,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Appel – Présences</title>
 <style>
-:root{--bg:#e8f1f3;--card:rgba(255,255,255,.8);--ink:#14213d;--mut:#5b6577;--line:#d8dee6;--acc:#0f766e;--on:#fff;--P:#15803d;--A:#b91c1c;--R:#b45309;--J:#1d4ed8}
-@media(prefers-color-scheme:dark){:root{--bg:#0c121b;--card:rgba(24,32,44,.72);--ink:#e8edf3;--mut:#9aa6b6;--line:#2d3744;--acc:#2dd4bf;--on:#10151c;--P:#4ade80;--A:#f87171;--R:#fbbf24;--J:#60a5fa}}
+:root{color-scheme:dark;--bg:#071a33;--card:rgba(9,30,58,.72);--ink:#e8f1ff;--mut:#9fb6d4;--line:rgba(125,185,255,.2);--acc:#2b7de9;--on:#06101f;--P:#4ade80;--A:#f87171;--R:#fbbf24;--J:#60a5fa;--bgimg:radial-gradient(1000px 520px at 50% -6%,rgba(46,134,222,.5),transparent 70%),linear-gradient(180deg,#0b2f55 0%,#081f3b 42%,#050f20 100%)}
+html{background:#050f20}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 *{box-sizing:border-box}
-body{margin:0;font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);padding-bottom:84px;background:radial-gradient(900px 520px at 8% -8%,rgba(15,118,110,.32),transparent 60%),radial-gradient(800px 520px at 100% 2%,rgba(59,130,246,.26),transparent 60%),radial-gradient(900px 600px at 50% 112%,rgba(16,185,129,.24),transparent 60%),var(--bg);background-attachment:fixed}
+body{margin:0;font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);padding-bottom:84px;background:var(--bgimg);background-attachment:fixed}
 main{max-width:760px;margin:0 auto;padding:12px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 nav button{flex:1;min-height:64px;border:0;border-radius:0;background:none;font-size:13px;color:var(--mut)}
-nav button.on{color:var(--acc);font-weight:700;box-shadow:inset 0 3px var(--acc)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(15,40,60,.08)}
+nav button.on{color:#9ccbff;font-weight:700;box-shadow:inset 0 3px #4a94f0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 28px rgba(0,0,0,.28)}
 button{font:inherit;min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.big{background:var(--acc);color:var(--on);border:0;font-weight:700;width:100%;margin:8px 0}
+.big{background:var(--acc);color:#fff;border:0;font-weight:700;width:100%;margin:8px 0}
 .dng{color:var(--A)}
 input,select,textarea{width:100%;font:inherit;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 label{display:block;font-size:14px;color:var(--mut);margin:6px 0}
@@ -27,29 +28,31 @@ label{display:block;font-size:14px;color:var(--mut);margin:6px 0}
 .cm{margin-top:6px}
 .done{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}.done span{font-weight:700;color:var(--c);font-size:18px}.done button{min-height:44px}
 .li{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.li button{min-height:40px;margin-left:6px}
+.li button{min-height:40px;margin-inline-start:6px}
 table{width:100%;border-collapse:collapse}
-td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;font-size:15px}
 tr.al td{color:var(--A);font-weight:700}
 #tt{position:fixed;left:12px;right:12px;bottom:76px;background:var(--A);color:#fff;padding:12px;border-radius:10px;display:none;z-index:9;font-weight:600}
 .warn{background:var(--A);color:#fff;border-radius:10px;padding:12px;margin:10px 0}
 .auth{max-width:420px;margin:7vh auto 0;text-align:center}
-.logo{width:96px;height:96px;margin:0 auto 14px;padding:10px;border-radius:26px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 32px rgba(15,40,60,.28)}
-.logo img{width:100%;height:100%;object-fit:contain}
-.auth h1{margin:0 0 6px;font-size:27px}.auth .card{text-align:left;margin-top:18px}
+.auth h1{margin:0 0 6px;font-size:28px;font-weight:700;letter-spacing:-.01em}.auth .card{text-align:start;margin-top:18px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:8px}
 .seg button{border:0;background:none;min-height:44px;color:var(--mut)}.seg button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.18)}
-.link{border:0;background:none;color:var(--acc);width:100%;margin-top:4px;text-decoration:underline}
+.pwrap{display:flex;gap:6px;align-items:center}.pwrap input{flex:1;width:auto;min-width:0}.eye{flex:0 0 auto;min-height:48px;padding:0 12px;font-size:14px}
+.link{border:0;background:none;color:#8cc3ff;width:100%;margin-top:4px;text-decoration:underline}
 .top{align-items:center;justify-content:space-between}
+.langbar{text-align:end;margin-bottom:10px}
+input[type=email],input[type=password]{direction:ltr}
 #pr{display:none}
 @media print{
  @page{size:landscape;margin:10mm}
- main,nav{display:none}#pr{display:block}
+ main,nav,#bg{display:none}#pr{display:block}
  body{background:#fff;color:#000;padding:0}
  td,th{border:1px solid #999;font-size:11px;padding:3px;text-align:center;color:#000}
- td:first-child,th:first-child{text-align:left}
+ td:first-child,th:first-child{text-align:start}
 }
 </style></head><body>
+<svg id="bg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="gl"><stop offset="0" stop-color="#9fe0ff" stop-opacity=".85"/><stop offset=".3" stop-color="#4aa8f0" stop-opacity=".3"/><stop offset="1" stop-color="#4aa8f0" stop-opacity="0"/></radialGradient></defs><g fill="none" stroke="#4aa8f0" stroke-opacity=".2" stroke-width="1.2" stroke-linejoin="round"><path d="M160 440 L160 280 L0 280 L0 320"/><path d="M240 960 L400 960 L400 1000"/><path d="M720 120 L720 80 L680 80 L700 100 L780 20"/><path d="M480 880 L480 800 L360 920"/><path d="M560 840 L640 840 L640 1000 L800 1000 L800 960"/><path d="M520 0 L720 0 L620 0 L860 0"/><path d="M320 360 L280 320 L360 240 L360 0 L280 0"/><path d="M520 520 L440 520 L440 680 L280 680"/><path d="M40 880 L80 880 L80 720 L0 720 L120 600"/><path d="M1000 680 L1000 640 L880 640 L880 840 L960 920 L960 840"/><path d="M120 960 L120 1000 L320 1000 L240 920 L160 1000"/><path d="M800 160 L920 280 L920 440"/><path d="M640 160 L560 160 L560 0 L600 0 L600 40 L520 40"/><path d="M720 600 L760 640 L760 840"/><path d="M80 560 L80 760 L0 860 L40 900 L0 900"/><path d="M640 840 L640 640 L880 640 L880 840 L860 860 L860 820"/><path d="M600 840 L440 840 L440 960 L320 840 L320 1000 L400 1000"/><path d="M760 640 L760 720 L920 720 L820 620 L940 620"/><path d="M80 560 L280 560 L280 400 L360 400 L360 520"/><path d="M680 200 L800 200 L800 120"/><path d="M720 280 L720 440 L880 440 L880 680"/><path d="M120 200 L120 240 L240 120 L240 280"/><path d="M240 0 L260 20 L280 40 L280 0"/><path d="M440 400 L440 480 L420 460 L420 380"/><path d="M520 640 L600 560 L720 560 L720 320 L700 300 L700 60"/><path d="M360 80 L420 20 L420 100 L260 100 L380 0 L300 0"/><path d="M640 560 L640 600 L720 600 L720 480"/><path d="M800 680 L800 800 L880 880"/><path d="M160 640 L80 720 L80 640"/><path d="M560 280 L560 240 L640 240 L640 120 L480 120"/><path d="M760 200 L760 400 L860 300 L860 540"/><path d="M480 800 L240 800 L240 960 L320 1000"/></g><g fill="none" stroke="#5db4f5" stroke-opacity=".38" stroke-width="1.2"><circle cx="160" cy="280" r="3.5"/><circle cx="680" cy="80" r="3.5"/><circle cx="700" cy="100" r="4"/><circle cx="480" cy="800" r="3.5"/><circle cx="360" cy="920" r="3"/><circle cx="720" cy="0" r="3"/><circle cx="620" cy="0" r="3.5"/><circle cx="860" cy="0" r="4"/><circle cx="440" cy="680" r="3.5"/><circle cx="80" cy="880" r="3"/><circle cx="0" cy="720" r="3.5"/><circle cx="1000" cy="640" r="3.5"/><circle cx="880" cy="640" r="3"/><circle cx="880" cy="840" r="3.5"/><circle cx="960" cy="920" r="4"/><circle cx="960" cy="840" r="3"/><circle cx="120" cy="1000" r="3"/><circle cx="320" cy="1000" r="4"/><circle cx="240" cy="920" r="3"/><circle cx="920" cy="280" r="4"/><circle cx="920" cy="440" r="3"/><circle cx="560" cy="160" r="3"/><circle cx="560" cy="0" r="3.5"/><circle cx="600" cy="40" r="3"/><circle cx="760" cy="840" r="4"/><circle cx="80" cy="760" r="4"/><circle cx="0" cy="860" r="4"/><circle cx="40" cy="900" r="4"/><circle cx="0" cy="900" r="4"/><circle cx="640" cy="640" r="3.5"/><circle cx="880" cy="640" r="3.5"/><circle cx="860" cy="820" r="4"/><circle cx="440" cy="960" r="3"/><circle cx="320" cy="840" r="4"/><circle cx="940" cy="620" r="3"/><circle cx="280" cy="560" r="3.5"/><circle cx="280" cy="400" r="3.5"/><circle cx="360" cy="400" r="3"/><circle cx="360" cy="520" r="3"/><circle cx="800" cy="200" r="4"/><circle cx="800" cy="120" r="3"/><circle cx="720" cy="440" r="3"/><circle cx="880" cy="440" r="4"/><circle cx="880" cy="680" r="3.5"/><circle cx="120" cy="240" r="3"/><circle cx="240" cy="120" r="4"/><circle cx="240" cy="280" r="3"/><circle cx="260" cy="20" r="3"/><circle cx="280" cy="40" r="4"/><circle cx="280" cy="0" r="3"/><circle cx="440" cy="480" r="4"/><circle cx="600" cy="560" r="3.5"/><circle cx="700" cy="60" r="4"/><circle cx="420" cy="20" r="3.5"/><circle cx="380" cy="0" r="4"/><circle cx="300" cy="0" r="3.5"/><circle cx="720" cy="480" r="3"/><circle cx="800" cy="800" r="3.5"/><circle cx="80" cy="640" r="3.5"/><circle cx="560" cy="240" r="3.5"/><circle cx="640" cy="120" r="3"/><circle cx="760" cy="400" r="3.5"/><circle cx="860" cy="300" r="3.5"/><circle cx="240" cy="800" r="3"/><circle cx="240" cy="960" r="4"/></g><g fill="none" stroke="#7cc4ff" stroke-linecap="round" stroke-width="2.6"><path stroke-opacity="0.14" d="M362 78h.1M362 100h.1M384 122h.1M395 133h.1M406 100h.1M406 166h.1M417 89h.1M417 155h.1M428 155h.1M439 100h.1M439 122h.1M439 166h.1M450 155h.1M461 78h.1M461 100h.1M461 133h.1M472 56h.1M483 78h.1M483 144h.1M494 100h.1M494 144h.1M505 89h.1M516 89h.1M538 78h.1M538 89h.1M538 111h.1M549 100h.1M637 319h.1M659 352h.1M670 319h.1M670 330h.1M670 341h.1M681 308h.1M681 330h.1M692 330h.1M692 363h.1M703 286h.1M703 319h.1M703 330h.1M703 363h.1M714 363h.1M725 319h.1M725 330h.1M736 308h.1M736 341h.1M747 341h.1M758 319h.1M758 352h.1M76 514h.1M109 514h.1M120 503h.1M131 481h.1M131 492h.1M142 558h.1M164 514h.1M164 525h.1M164 547h.1M175 481h.1M175 525h.1M175 536h.1M186 525h.1M186 558h.1M197 514h.1M208 514h.1M557 673h.1M568 673h.1M579 662h.1M579 717h.1M590 695h.1M601 695h.1M601 706h.1M601 728h.1M612 695h.1M623 695h.1M623 750h.1M634 651h.1M634 739h.1M645 728h.1M645 739h.1M656 662h.1M656 695h.1M656 739h.1M667 728h.1M667 739h.1M667 750h.1M689 673h.1M689 717h.1M689 739h.1M700 728h.1M711 684h.1M722 673h.1"/><path stroke-opacity="0.24" d="M362 89h.1M384 133h.1M395 78h.1M395 100h.1M406 111h.1M406 122h.1M417 67h.1M417 100h.1M417 122h.1M428 111h.1M428 122h.1M439 67h.1M439 78h.1M450 67h.1M450 89h.1M450 111h.1M450 122h.1M461 111h.1M472 100h.1M472 111h.1M472 155h.1M472 166h.1M483 89h.1M483 111h.1M494 89h.1M494 111h.1M505 111h.1M516 56h.1M516 122h.1M527 78h.1M527 100h.1M527 122h.1M549 144h.1M560 122h.1M571 111h.1M571 122h.1M648 341h.1M659 297h.1M659 319h.1M659 341h.1M692 297h.1M692 341h.1M714 330h.1M736 363h.1M758 330h.1M76 525h.1M87 514h.1M87 536h.1M98 492h.1M98 503h.1M120 525h.1M131 503h.1M131 525h.1M142 503h.1M153 503h.1M153 514h.1M153 525h.1M153 536h.1M164 503h.1M164 536h.1M208 536h.1M230 503h.1M546 717h.1M557 728h.1M568 695h.1M568 706h.1M579 684h.1M579 695h.1M579 706h.1M590 673h.1M590 739h.1M612 651h.1M612 673h.1M612 706h.1M623 728h.1M634 673h.1M634 695h.1M634 706h.1M645 662h.1M645 673h.1M645 706h.1M645 717h.1M656 673h.1M667 673h.1M667 695h.1M678 662h.1M678 717h.1M678 728h.1M689 706h.1M711 695h.1M711 728h.1M711 739h.1"/><path stroke-opacity="0.36" d="M351 122h.1M373 78h.1M384 78h.1M395 89h.1M395 111h.1M406 155h.1M417 78h.1M417 111h.1M428 78h.1M428 133h.1M428 144h.1M439 89h.1M439 111h.1M450 56h.1M450 78h.1M450 100h.1M461 67h.1M461 89h.1M461 122h.1M472 78h.1M472 89h.1M472 122h.1M483 100h.1M483 122h.1M483 133h.1M494 67h.1M494 122h.1M494 133h.1M505 100h.1M505 122h.1M505 133h.1M505 144h.1M516 78h.1M516 100h.1M516 111h.1M516 133h.1M527 67h.1M527 89h.1M527 133h.1M527 155h.1M538 122h.1M538 144h.1M538 155h.1M549 122h.1M560 100h.1M560 111h.1M582 133h.1M637 341h.1M648 308h.1M648 319h.1M659 330h.1M670 352h.1M670 374h.1M681 297h.1M681 341h.1M681 352h.1M692 319h.1M692 352h.1M714 308h.1M714 341h.1M714 352h.1M725 308h.1M736 297h.1M736 330h.1M747 297h.1M747 319h.1M769 308h.1M87 525h.1M98 536h.1M109 536h.1M120 481h.1M120 492h.1M120 514h.1M120 536h.1M131 514h.1M131 536h.1M142 514h.1M142 525h.1M142 536h.1M142 547h.1M153 547h.1M164 492h.1M175 514h.1M175 547h.1M175 558h.1M186 492h.1M186 503h.1M186 514h.1M186 536h.1M197 503h.1M197 525h.1M197 536h.1M219 514h.1M557 695h.1M590 662h.1M590 684h.1M601 662h.1M601 717h.1M601 739h.1M612 684h.1M612 717h.1M612 739h.1M634 684h.1M645 684h.1M645 695h.1M656 684h.1M656 706h.1M656 717h.1M656 728h.1M667 684h.1M667 706h.1M667 717h.1M678 684h.1M689 684h.1M700 684h.1M711 673h.1M722 695h.1"/></g><g><circle cx="860" cy="860" r="17" fill="url(#gl)"/><circle cx="860" cy="860" r="2.4" fill="#d6f1ff"/><circle cx="280" cy="560" r="17" fill="url(#gl)"/><circle cx="280" cy="560" r="2.4" fill="#d6f1ff"/><circle cx="420" cy="20" r="17" fill="url(#gl)"/><circle cx="420" cy="20" r="2.4" fill="#d6f1ff"/><circle cx="800" cy="1000" r="17" fill="url(#gl)"/><circle cx="800" cy="1000" r="2.4" fill="#d6f1ff"/><circle cx="440" cy="480" r="17" fill="url(#gl)"/><circle cx="440" cy="480" r="2.4" fill="#d6f1ff"/><circle cx="400" cy="1000" r="17" fill="url(#gl)"/><circle cx="400" cy="1000" r="2.4" fill="#d6f1ff"/><circle cx="0" cy="720" r="17" fill="url(#gl)"/><circle cx="0" cy="720" r="2.4" fill="#d6f1ff"/><circle cx="720" cy="440" r="17" fill="url(#gl)"/><circle cx="720" cy="440" r="2.4" fill="#d6f1ff"/><circle cx="760" cy="840" r="17" fill="url(#gl)"/><circle cx="760" cy="840" r="2.4" fill="#d6f1ff"/><circle cx="300" cy="0" r="17" fill="url(#gl)"/><circle cx="300" cy="0" r="2.4" fill="#d6f1ff"/><circle cx="80" cy="880" r="17" fill="url(#gl)"/><circle cx="80" cy="880" r="2.4" fill="#d6f1ff"/><circle cx="720" cy="80" r="17" fill="url(#gl)"/><circle cx="720" cy="80" r="2.4" fill="#d6f1ff"/><circle cx="820" cy="620" r="17" fill="url(#gl)"/><circle cx="820" cy="620" r="2.4" fill="#d6f1ff"/><circle cx="920" cy="280" r="17" fill="url(#gl)"/><circle cx="920" cy="280" r="2.4" fill="#d6f1ff"/></g></svg>
 <main id="m"></main>
 <nav id="nv"></nav>
 <div id="tt"></div>
@@ -66,7 +69,110 @@ const SUPABASE_KEY='sb_publishable_5TBkm-G7vbYfA5G7hLN6TQ_nupLt39s';
 const $=s=>document.querySelector(s),K='presences_v1';
 const blank=()=>({classes:[],records:{},seuil:3,sessions:[]});
 let D=blank();
-let tmr;const toast=(t,ms=3500,ok)=>{const e=$('#tt');e.textContent=t;e.style.background=ok?'var(--P)':'var(--A)';e.style.color=ok?'var(--on)':'#fff';e.style.display='block';clearTimeout(tmr);tmr=setTimeout(()=>e.style.display='none',ms)};
+
+/* ===== Langues : français (source), English, العربية ===== */
+const DICT={en:{
+'Appel · Présences':'Roll call · Attendance','Ton registre de présence, protégé et disponible sur tous tes appareils.':'Your attendance register, protected and available on all your devices.',
+'Connexion':'Log in','Créer un compte':'Create account','Adresse email':'Email address','Mot de passe':'Password','Mot de passe (8 caractères minimum)':'Password (at least 8 characters)','Répète le mot de passe':'Repeat the password','Créer mon compte':'Create my account','Se connecter':'Log in','Mot de passe oublié ?':'Forgot password?',
+'🔒 Tes données sont privées : seul ton compte peut les lire.':'🔒 Your data is private: only your account can read it.','Afficher':'Show','Masquer':'Hide',
+'Nouveau mot de passe':'New password','Choisis un nouveau mot de passe.':'Choose a new password.','Répète-le':'Repeat it','Enregistrer':'Save','Chargement…':'Loading…','Réessayer':'Try again','Se déconnecter':'Log out','Déconnexion':'Log out',
+'Connexion au serveur impossible. Vérifie ta connexion internet, ouvre l’appli depuis ton lien Netlify (pas depuis un aperçu ou un fichier reçu) et vérifie que ton projet Supabase n’est pas en pause.':'Cannot reach the server. Check your internet connection, open the app from its original link (not from a preview or a received file) and make sure the Supabase project is not paused.',
+'Configuration à terminer : ouvre le fichier et remplis SUPABASE_URL et SUPABASE_KEY tout en haut.':'Setup not finished: open the file and fill in SUPABASE_URL and SUPABASE_KEY at the very top.','Impossible de charger le service en ligne. Vérifie ta connexion internet.':'Cannot load the online service. Check your internet connection.',
+'☁ Enregistré':'☁ Saved','⏳ Enregistrement…':'⏳ Saving…','⚠ Non enregistré':'⚠ Not saved',
+'✔ Appel':'✔ Roll call','🕘 Historique':'🕘 History','📊 Stats':'📊 Stats','👥 Classes':'👥 Classes','⬇ Export':'⬇ Export',
+'Classe':'Class','Date':'Date','Séance / matière':'Session / subject','✔ Tous présents':'✔ All present','Présent':'Present','Absent':'Absent','Retard':'Late','Justifié':'Excused','✔ Présent':'✔ Present','✔ Absent':'✔ Absent','✔ Retard':'✔ Late','✔ Justifié':'✔ Excused','Modifier':'Edit','Supprimer':'Delete',
+'ex. Maths 8h':'e.g. Maths 8am','Motif (maladie, transport…)':'Reason (illness, transport…)','Nom de la nouvelle classe':'New class name','Nom':'Last name','Prénom':'First name',
+'Commence par créer une classe dans l’onglet':'Start by creating a class in the tab','Classes':'Classes','Aucun appel enregistré pour cette classe.':'No roll call saved for this class.',
+'Du':'From','Au':'To','Alerte à partir de … absences non justifiées':'Alert from … unexcused absences','· taux de présence de la classe :':'· class attendance rate:',
+'Élève':'Student','Prés.':'Pres.','Abs.':'Abs.','Just.':'Exc.','Ret.':'Late','Taux':'Rate',
+'Créer':'Create','Renommer':'Rename','Supprimer la classe':'Delete class','Ajouter un élève':'Add a student','Ajouter':'Add','Importer une liste':'Import a list',
+'Colle une liste (un élève par ligne : Nom Prénom), par exemple copiée depuis Excel, ou choisis un fichier CSV.':'Paste a list (one student per line: Last name First name), for example copied from Excel, or choose a CSV file.','Importer':'Import','Fichier CSV':'CSV file',
+'Restaurer une sauvegarde':'Restore a backup','Choisir un fichier':'Choose a file','Exporter la liste':'Export the list',
+'Laisse les dates vides pour tout exporter. Le CSV s’ouvre dans Excel ; pour le PDF, choisis « Enregistrer au format PDF » dans la fenêtre d’impression.':'Leave the dates empty to export everything. The CSV opens in Excel; for the PDF, choose “Save as PDF” in the print window.',
+'Télécharger en Excel / CSV':'Download as Excel / CSV','Créer le PDF (tableau de présence)':'Create the PDF (attendance table)','Mon compte':'My account','Sauvegarde de toutes tes données':'Backup of all your data',
+'Tes données sont déjà enregistrées en ligne : cette copie est un plus de précaution. Ce fichier n’est pas protégé : garde-le en lieu sûr.':'Your data is already saved online: this copy is an extra precaution. This file is not protected: keep it somewhere safe.','Sauvegarder':'Back up','Restaurer':'Restore',
+'Séance':'Session','Statut':'Status','Commentaire':'Comment',
+'Écris ton email et ton mot de passe.':'Enter your email and your password.','Mot de passe : 8 caractères minimum.':'Password: at least 8 characters.','Les deux mots de passe sont différents.':'The two passwords are different.',
+'Compte créé ! Un email de confirmation vient de t’être envoyé : clique sur le lien, puis connecte-toi ici.':'Account created! A confirmation email has just been sent: click the link, then log in here.',
+'Écris d’abord ton email dans le champ ci-dessus.':'First enter your email in the field above.','Si ce compte existe, un email de réinitialisation vient d’être envoyé.':'If this account exists, a reset email has just been sent.','8 caractères minimum.':'At least 8 characters.','Mot de passe changé.':'Password changed.',
+'Écris d’abord le nom de la classe.':'First enter the class name.','Écris au moins le nom de l’élève.':'Enter at least the student’s last name.','Rien à importer : colle d’abord une liste.':'Nothing to import: paste a list first.','Non enregistré : vérifie ta connexion internet.':'Not saved: check your internet connection.',
+'Email ou mot de passe incorrect.':'Incorrect email or password.','Confirme d’abord ton email : ouvre le message reçu et clique sur le lien.':'Confirm your email first: open the message you received and click the link.','Un compte existe déjà avec cet email. Connecte-toi.':'An account already exists with this email. Log in.',
+'Les inscriptions sont fermées.':'Sign-ups are closed.','Mot de passe trop faible (8 caractères minimum).':'Password too weak (at least 8 characters).','Trop de tentatives, réessaie dans une minute.':'Too many attempts, try again in a minute.',
+'Supprimer cet appel ?':'Delete this roll call?','Nouveau nom de la classe :':'New class name:','Supprimer la classe et tous ses appels ?':'Delete the class and all its roll calls?','Nom :':'Last name:','Prénom :':'First name:',
+'Remplacer toutes les données actuelles par cette sauvegarde ?':'Replace all current data with this backup?','Ce fichier n’est pas une sauvegarde valide.':'This file is not a valid backup.',
+'P':'P','A':'A','R':'L','J':'E'},
+ar:{
+'Appel · Présences':'المناداة · الحضور','Ton registre de présence, protégé et disponible sur tous tes appareils.':'سجل حضورك، محمي ومتاح على جميع أجهزتك.',
+'Connexion':'تسجيل الدخول','Créer un compte':'إنشاء حساب','Adresse email':'البريد الإلكتروني','Mot de passe':'كلمة المرور','Mot de passe (8 caractères minimum)':'كلمة المرور (8 أحرف على الأقل)','Répète le mot de passe':'أعد كتابة كلمة المرور','Créer mon compte':'إنشاء حسابي','Se connecter':'دخول','Mot de passe oublié ?':'نسيت كلمة المرور؟',
+'🔒 Tes données sont privées : seul ton compte peut les lire.':'🔒 بياناتك خاصة: حسابك وحده يستطيع قراءتها.','Afficher':'إظهار','Masquer':'إخفاء',
+'Nouveau mot de passe':'كلمة مرور جديدة','Choisis un nouveau mot de passe.':'اختر كلمة مرور جديدة.','Répète-le':'أعد كتابتها','Enregistrer':'حفظ','Chargement…':'جارٍ التحميل…','Réessayer':'إعادة المحاولة','Se déconnecter':'تسجيل الخروج','Déconnexion':'خروج',
+'Connexion au serveur impossible. Vérifie ta connexion internet, ouvre l’appli depuis ton lien Netlify (pas depuis un aperçu ou un fichier reçu) et vérifie que ton projet Supabase n’est pas en pause.':'تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت، وافتح التطبيق من رابطه الأصلي، وتأكد أن مشروع Supabase غير متوقف.',
+'Configuration à terminer : ouvre le fichier et remplis SUPABASE_URL et SUPABASE_KEY tout en haut.':'الإعداد غير مكتمل: افتح الملف واملأ SUPABASE_URL و SUPABASE_KEY في أعلاه.','Impossible de charger le service en ligne. Vérifie ta connexion internet.':'تعذر تحميل الخدمة. تحقق من اتصالك بالإنترنت.',
+'☁ Enregistré':'☁ تم الحفظ','⏳ Enregistrement…':'⏳ جارٍ الحفظ…','⚠ Non enregistré':'⚠ غير محفوظ',
+'✔ Appel':'✔ الحضور','🕘 Historique':'🕘 السجل','📊 Stats':'📊 إحصاءات','👥 Classes':'👥 الأقسام','⬇ Export':'⬇ تصدير',
+'Classe':'القسم','Date':'التاريخ','Séance / matière':'الحصة / المادة','✔ Tous présents':'✔ الجميع حاضرون','Présent':'حاضر','Absent':'غائب','Retard':'متأخر','Justifié':'مبرَّر','✔ Présent':'✔ حاضر','✔ Absent':'✔ غائب','✔ Retard':'✔ متأخر','✔ Justifié':'✔ مبرَّر','Modifier':'تعديل','Supprimer':'حذف',
+'ex. Maths 8h':'مثال: رياضيات 8 صباحًا','Motif (maladie, transport…)':'السبب (مرض، نقل…)','Nom de la nouvelle classe':'اسم القسم الجديد','Nom':'اللقب','Prénom':'الاسم',
+'Commence par créer une classe dans l’onglet':'ابدأ بإنشاء قسم في تبويب','Classes':'الأقسام','Aucun appel enregistré pour cette classe.':'لا يوجد أي تسجيل حضور لهذا القسم.',
+'Du':'من','Au':'إلى','Alerte à partir de … absences non justifiées':'تنبيه ابتداءً من … غيابات غير مبررة','· taux de présence de la classe :':'· نسبة حضور القسم:',
+'Élève':'التلميذ','Prés.':'حضور','Abs.':'غياب','Just.':'مبرَّر','Ret.':'تأخر','Taux':'النسبة',
+'Créer':'إنشاء','Renommer':'إعادة تسمية','Supprimer la classe':'حذف القسم','Ajouter un élève':'إضافة تلميذ','Ajouter':'إضافة','Importer une liste':'استيراد قائمة',
+'Colle une liste (un élève par ligne : Nom Prénom), par exemple copiée depuis Excel, ou choisis un fichier CSV.':'الصق قائمة (تلميذ في كل سطر: اللقب الاسم)، مثلًا منسوخة من Excel، أو اختر ملف CSV.','Importer':'استيراد','Fichier CSV':'ملف CSV',
+'Restaurer une sauvegarde':'استعادة نسخة احتياطية','Choisir un fichier':'اختيار ملف','Exporter la liste':'تصدير القائمة',
+'Laisse les dates vides pour tout exporter. Le CSV s’ouvre dans Excel ; pour le PDF, choisis « Enregistrer au format PDF » dans la fenêtre d’impression.':'اترك التواريخ فارغة لتصدير كل شيء. يُفتح ملف CSV في Excel؛ وبالنسبة إلى PDF اختر «حفظ بصيغة PDF» في نافذة الطباعة.',
+'Télécharger en Excel / CSV':'تنزيل بصيغة Excel / CSV','Créer le PDF (tableau de présence)':'إنشاء ملف PDF (جدول الحضور)','Mon compte':'حسابي','Sauvegarde de toutes tes données':'نسخة احتياطية لكل بياناتك',
+'Tes données sont déjà enregistrées en ligne : cette copie est un plus de précaution. Ce fichier n’est pas protégé : garde-le en lieu sûr.':'بياناتك محفوظة بالفعل على الإنترنت: هذه النسخة احتياط إضافي. هذا الملف غير محمي: احتفظ به في مكان آمن.','Sauvegarder':'حفظ نسخة','Restaurer':'استعادة',
+'Séance':'الحصة','Statut':'الحالة','Commentaire':'تعليق',
+'Écris ton email et ton mot de passe.':'اكتب بريدك الإلكتروني وكلمة المرور.','Mot de passe : 8 caractères minimum.':'كلمة المرور: 8 أحرف على الأقل.','Les deux mots de passe sont différents.':'كلمتا المرور مختلفتان.',
+'Compte créé ! Un email de confirmation vient de t’être envoyé : clique sur le lien, puis connecte-toi ici.':'تم إنشاء الحساب! أُرسلت إليك رسالة تأكيد: اضغط على الرابط ثم سجّل دخولك هنا.',
+'Écris d’abord ton email dans le champ ci-dessus.':'اكتب بريدك الإلكتروني أولًا في الحقل أعلاه.','Si ce compte existe, un email de réinitialisation vient d’être envoyé.':'إذا كان الحساب موجودًا فقد أُرسلت رسالة لإعادة تعيين كلمة المرور.','8 caractères minimum.':'8 أحرف على الأقل.','Mot de passe changé.':'تم تغيير كلمة المرور.',
+'Écris d’abord le nom de la classe.':'اكتب اسم القسم أولًا.','Écris au moins le nom de l’élève.':'اكتب على الأقل لقب التلميذ.','Rien à importer : colle d’abord une liste.':'لا شيء للاستيراد: الصق قائمة أولًا.','Non enregistré : vérifie ta connexion internet.':'لم يتم الحفظ: تحقق من اتصالك بالإنترنت.',
+'Email ou mot de passe incorrect.':'البريد الإلكتروني أو كلمة المرور غير صحيحة.','Confirme d’abord ton email : ouvre le message reçu et clique sur le lien.':'أكّد بريدك الإلكتروني أولًا: افتح الرسالة التي وصلتك واضغط على الرابط.','Un compte existe déjà avec cet email. Connecte-toi.':'يوجد حساب بهذا البريد الإلكتروني. سجّل دخولك.',
+'Les inscriptions sont fermées.':'التسجيل مغلق.','Mot de passe trop faible (8 caractères minimum).':'كلمة المرور ضعيفة (8 أحرف على الأقل).','Trop de tentatives, réessaie dans une minute.':'محاولات كثيرة، أعد المحاولة بعد دقيقة.',
+'Supprimer cet appel ?':'حذف تسجيل الحضور هذا؟','Nouveau nom de la classe :':'الاسم الجديد للقسم:','Supprimer la classe et tous ses appels ?':'حذف القسم وكل تسجيلات حضوره؟','Nom :':'اللقب:','Prénom :':'الاسم:',
+'Remplacer toutes les données actuelles par cette sauvegarde ?':'استبدال كل البيانات الحالية بهذه النسخة الاحتياطية؟','Ce fichier n’est pas une sauvegarde valide.':'هذا الملف ليس نسخة احتياطية صالحة.',
+'P':'ح','A':'غ','R':'ت','J':'م'}};
+const RULES=[
+[/^(\d+) présents · (\d+) absents · (\d+) retards · (\d+) justifiés( ·)?$/,{en:'$1 present · $2 absent · $3 late · $4 excused$5',ar:'$1 حاضرون · $2 غائبون · $3 متأخرون · $4 مبرَّرون$5'}],
+[/^(\d+) non saisis$/,{en:'$1 not entered',ar:'$1 لم تُسجَّل'}],
+[/^(\d+) séance\(s\)$/,{en:'$1 session(s)',ar:'$1 حصة'}],
+[/^Taux = \(présents \+ retards\) ÷ séances saisies\. En rouge : (\d+) absence\(s\) non justifiée\(s\) ou plus\.$/,{en:'Rate = (present + late) ÷ sessions recorded. In red: $1 or more unexcused absence(s).',ar:'النسبة = (الحاضرون + المتأخرون) ÷ الحصص المسجّلة. باللون الأحمر: $1 غيابات غير مبررة أو أكثر.'}],
+[/^(\d+) élève\(s\)$/,{en:'$1 student(s)',ar:'$1 تلميذ'}],
+[/^Classe « (.*) » créée\.$/,{en:'Class “$1” created.',ar:'تم إنشاء القسم «$1».'}],
+[/^(.*) ajouté\(e\)\.$/,{en:'$1 added.',ar:'تمت إضافة $1.'}],
+[/^(\d+) élève\(s\) importé\(s\)\.$/,{en:'$1 student(s) imported.',ar:'تم استيراد $1 تلميذ.'}],
+[/^Retirer (.*) de la classe \?$/,{en:'Remove $1 from the class?',ar:'إزالة $1 من القسم؟'}],
+[/^Erreur : (.*)$/,{en:'Error: $1',ar:'خطأ: $1'}],
+[/^Chargement impossible : (.*)$/,{en:'Cannot load: $1',ar:'تعذر التحميل: $1'}],
+[/^Table « app_data » inaccessible\. Détail : (.*)$/,{en:'Table “app_data” is not accessible. Details: $1',ar:'الجدول app_data غير متاح. التفاصيل: $1'}],
+[/^(.*) – Feuille de présence$/,{en:'$1 – Attendance sheet',ar:'$1 – ورقة الحضور'}],
+[/^(?:Période : (.*) au (.*)|Toutes les dates)\. P = présent, A = absent, R = retard, J = absent justifié\.$/,{
+ en:(m,a,b)=>(a!==undefined?'Period: '+(a=='début'?'start':a)+' to '+(b=='aujourd’hui'?'today':b):'All dates')+'. P = present, A = absent, L = late, E = excused.',
+ ar:(m,a,b)=>(a!==undefined?'الفترة: '+(a=='début'?'البداية':a)+' إلى '+(b=='aujourd’hui'?'اليوم':b):'كل التواريخ')+'. ح = حاضر، غ = غائب، ت = متأخر، م = غائب بعذر.'}]
+];
+let lang=(()=>{let v='';try{v=localStorage.getItem('presences_lang')||''}catch(e){}return v=='en'||v=='ar'?v:'fr'})();
+const hasK=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+function tr(s){
+ if(lang=='fr'||typeof s!='string'||!s)return s;
+ const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),k=m[2],d=DICT[lang];
+ if(hasK(d,k))return m[1]+d[k]+m[3];
+ for(const r of RULES){if(r[0].test(k)){const v=r[1][lang];return m[1]+k.replace(r[0],typeof v=='function'?(...a)=>v(...a):v)+m[3]}}
+ return s;
+}
+function applyLang(root){
+ if(lang=='fr'||!root)return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('script,style,textarea')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),a=[];
+ while(w.nextNode())a.push(w.currentNode);
+ a.forEach(n=>{const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});
+ root.querySelectorAll('[placeholder]').forEach(e=>e.setAttribute('placeholder',tr(e.getAttribute('placeholder'))));
+}
+const langSel=()=>`<select id="lg" aria-label="Langue" style="width:auto;min-height:40px;flex:0 0 auto"><option value="fr"${lang=='fr'?' selected':''}>Français</option><option value="en"${lang=='en'?' selected':''}>English</option><option value="ar"${lang=='ar'?' selected':''}>العربية</option></select>`;
+function setLang(v){lang=v;try{localStorage.setItem('presences_lang',v)}catch(e){}
+ lastEm=($('#em')||{}).value||lastEm;document.documentElement.lang=v;document.documentElement.dir=v=='ar'?'rtl':'ltr';document.title=v=='fr'?'Appel – Présences':tr('Appel · Présences');(user&&ready?keep:render)()}
+document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';
+const _al=window.alert.bind(window),_cf=window.confirm.bind(window),_pr=window.prompt.bind(window);
+window.alert=m=>_al(tr(m));window.confirm=m=>_cf(tr(m));window.prompt=(m,v)=>_pr(tr(m),v);
+
+let tmr;const toast=(t,ms=3500,ok)=>{const e=$('#tt');e.textContent=tr(t);e.style.background=ok?'var(--P)':'var(--A)';e.style.color=ok?'var(--on)':'#fff';e.style.display='block';clearTimeout(tmr);tmr=setTimeout(()=>e.style.display='none',ms)};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -140,7 +246,7 @@ const NET='Connexion au serveur impossible. Vérifie ta connexion internet, ouvr
 const isNet=m=>/NetworkError|Failed to fetch|Load failed|fetch/i.test(m||'');
 const em=e=>ERR[e.message]||(isNet(e.message)?NET:/signups not allowed/i.test(e.message)?'Les inscriptions sont fermées.':/password/i.test(e.message)?'Mot de passe trop faible (8 caractères minimum).':/rate|seconds/i.test(e.message)?'Trop de tentatives, réessaie dans une minute.':'Erreur : '+e.message);
 const ssText=()=>sst=='ok'?'☁ Enregistré':sst=='wait'?'⏳ Enregistrement…':'⚠ Non enregistré';
-const showSt=()=>{const e=$('#ss');if(e)e.textContent=ssText()};
+const showSt=()=>{const e=$('#ss');if(e)e.textContent=tr(ssText())};
 async function flush(){
  if(busy||!dirty||!user)return;busy=true;dirty=false;
  const{data:r,error}=await sb.from('app_data').upsert({user_id:user.id,data:D,updated_at:new Date().toISOString()}).select('updated_at').single();
@@ -153,7 +259,7 @@ const bump=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(dirty){bump();return}
 async function loadData(){
  ready=false;lerr='';render();
  const{data,error}=await sb.from('app_data').select('data,updated_at').maybeSingle();
- if(error){lerr=isNet(error.message)?NET:/app_data|relation|schema/i.test(error.message)?'La table « app_data » est introuvable : exécute le script SQL dans Supabase.':'Chargement impossible : '+error.message;render();return}
+ if(error){lerr=isNet(error.message)?NET:/app_data|relation|schema/i.test(error.message)?'Table « app_data » inaccessible. Détail : '+error.message:'Chargement impossible : '+error.message;render();return}
  D=Object.assign(blank(),data?data.data:{});lastUp=data?data.updated_at:null;sc='';cur={cls:'',date:today(),ses:''};ready=true;render();bump();
 }
 async function refresh(){
@@ -188,22 +294,23 @@ async function newPw(){
  const{error}=await sb.auth.updateUser({password:a});if(error)return toast(em(error));
  mode='login';toast('Mot de passe changé.',4000,1);loadData();
 }
-const LOGO='data:image/png;base64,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';
-document.head.insertAdjacentHTML('beforeend','<link rel="icon" href="'+LOGO+'">');
-const brand=(t,sub)=>`<div class="logo"><img src="${LOGO}" alt="Electron"></div><h1>${t}</h1><p class="mut">${sub}</p>`;
+const FAV="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M14 34l13 13 24-28' fill='none' stroke='#1d4ed8' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/></svg>";
+document.head.insertAdjacentHTML('beforeend','<link rel="icon" href="data:image/svg+xml,'+encodeURIComponent(FAV)+'">');
+const pwf=(id,t,ac)=>`<label>${t}<div class="pwrap"><input id="${id}" type="password" autocomplete="${ac}"><button type="button" class="eye" data-eye="${id}">Afficher</button></div></label>`;
+const brand=(t,sub)=>`<div class="langbar">${langSel()}</div><h1>${t}</h1><p class="mut">${sub}</p>`;
 const authUI=()=>`<div class="auth">${brand('Appel · Présences','Ton registre de présence, protégé et disponible sur tous tes appareils.')}
 <div class="card"><div class="seg"><button data-at="login" class="${mode=='login'?'on':''}">Connexion</button><button data-at="signup" class="${mode=='signup'?'on':''}">Créer un compte</button></div>
 <label>Adresse email<input id="em" type="email" autocomplete="username" inputmode="email" placeholder="prof@exemple.com" value="${esc(lastEm)}"></label>
-<label>Mot de passe${mode=='signup'?' (8 caractères minimum)':''}<input id="pw" type="password" autocomplete="${mode=='signup'?'new-password':'current-password'}"></label>
-${mode=='signup'?'<label>Répète le mot de passe<input id="pw2" type="password" autocomplete="new-password"></label>':''}
+${pwf('pw','Mot de passe'+(mode=='signup'?' (8 caractères minimum)':''),mode=='signup'?'new-password':'current-password')}
+${mode=='signup'?pwf('pw2','Répète le mot de passe','new-password'):''}
 <button class="big" id="au-go">${mode=='signup'?'Créer mon compte':'Se connecter'}</button>
 ${mode=='login'?'<button class="link" id="au-forgot">Mot de passe oublié ?</button>':''}</div>
 <p class="mut">🔒 Tes données sont privées : seul ton compte peut les lire.</p></div>`;
-const recoverUI=()=>`<div class="auth">${brand('Nouveau mot de passe','Choisis un nouveau mot de passe.')}<div class="card"><label>Nouveau mot de passe<input id="np" type="password" autocomplete="new-password"></label><label>Répète-le<input id="np2" type="password" autocomplete="new-password"></label><button class="big" id="rc-go">Enregistrer</button></div></div>`;
+const recoverUI=()=>`<div class="auth">${brand('Nouveau mot de passe','Choisis un nouveau mot de passe.')}<div class="card">${pwf('np','Nouveau mot de passe','new-password')}${pwf('np2','Répète-le','new-password')}<button class="big" id="rc-go">Enregistrer</button></div></div>`;
 const loadUI=()=>`<div class="auth">${brand('Appel · Présences',lerr?esc(lerr):'Chargement…')}${lerr?'<button class="big" id="au-retry">Réessayer</button><button class="link" id="lk">Se déconnecter</button>':''}</div>`;
 const cfgUI=()=>`<div class="auth">${brand('Appel · Présences',window.supabase?'Configuration à terminer : ouvre le fichier et remplis SUPABASE_URL et SUPABASE_KEY tout en haut.':'Impossible de charger le service en ligne. Vérifie ta connexion internet.')}</div>`;
-const topbar=()=>`<div class="row top"><span id="ss" class="mut">${ssText()}</span><button id="lk" style="min-height:40px;flex:0 0 auto">Déconnexion</button></div>`;
-function render(){
+const topbar=()=>`<div class="row top"><span id="ss" class="mut">${ssText()}</span>${langSel()}<button id="lk" style="min-height:40px;flex:0 0 auto;margin-inline-start:6px">Déconnexion</button></div>`;
+function render0(){
  if(!sb){$('#nv').innerHTML='';$('#m').innerHTML=cfgUI();return}
  if(!booted||(user&&!ready&&mode!='recover')){$('#nv').innerHTML='';$('#m').innerHTML=loadUI();return}
  if(mode=='recover'){$('#nv').innerHTML='';$('#m').innerHTML=recoverUI();return}
@@ -211,6 +318,7 @@ function render(){
  $('#nv').innerHTML=Object.keys(TABS).map(t=>`<button data-t="${t}" class="${t==tab?'on':''}">${TABS[t]}</button>`).join('');
  $('#m').innerHTML=topbar()+({appel:vAppel,hist:vHist,stats:vStats,classes:vClasses,exp:vExp})[tab]();
 }
+function render(){render0();applyLang($('#nv'));applyLang($('#m'))}
 function keep(){const y=scrollY;render();scrollTo(0,y)}
 function parse(t){return t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{let p=l.split(/\t|;|,/).map(x=>x.trim().replace(/^"|"$/g,'')).filter(Boolean);if(p.length==1){const w=p[0].split(/\s+/);p=[w[0],w.slice(1).join(' ')]}return{id:uid(),n:p[0]||'',p:p.slice(1).join(' ')}}).filter((s,i)=>s.n&&!(i==0&&/^nom$/i.test(s.n)))}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
@@ -218,6 +326,7 @@ function readFile(f,cb,enc){const r=new FileReader();r.onload=()=>cb(r.result);r
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.eye){const i=$('#'+d.eye),sh=i.type=='password';i.type=sh?'text':'password';b.textContent=tr(sh?'Masquer':'Afficher');return}
  if(b.id=='lk'||b.id=='lk2'){logout();return}
  if(b.id=='au-go'){doAuth();return}
  if(b.id=='au-forgot'){forgot();return}
@@ -237,16 +346,17 @@ document.addEventListener('click',e=>{
  if(b.id=='doimp'){const l=parse($('#imp').value);if(!l.length){toast('Rien à importer : colle d’abord une liste.');return}cl(sc).students.push(...l);save();render();toast(l.length+' élève(s) importé(s).');return}
  if(d.ed){const s=cl(sc).students.find(x=>x.id==d.ed),n=prompt('Nom :',s.n);if(n===null)return;const p=prompt('Prénom :',s.p);if(p===null)return;if(n.trim())s.n=n.trim();s.p=p.trim();save();render();return}
  if(d.rm){const s=cl(sc).students.find(x=>x.id==d.rm);if(confirm('Retirer '+s.n+' '+s.p+' de la classe ?')){cl(sc).students=cl(sc).students.filter(x=>x.id!=d.rm);save();render()}return}
- if(b.id=='csv'){const c=cl(sc),L=[['Date','Séance','Classe','Nom','Prénom','Statut','Commentaire']];recs(sc,from,to).forEach(r=>sorted(c).forEach(s=>{const x=r.st[s.id]||{};L.push([r.date,r.ses,c.name,s.n,s.p,LAB[x.s]||'',x.c||''])}));
+ if(b.id=='csv'){const c=cl(sc),L=[['Date','Séance','Classe','Nom','Prénom','Statut','Commentaire'].map(tr)];recs(sc,from,to).forEach(r=>sorted(c).forEach(s=>{const x=r.st[s.id]||{};L.push([r.date,r.ses,c.name,s.n,s.p,tr(LAB[x.s]||''),x.c||''])}));
   dl(new Blob(['\ufeff'+L.map(l=>l.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'presences_'+c.name+'.csv');return}
  if(b.id=='pdf'){const c=cl(sc),{R,rows}=calc(c,from,to);
   $('#pr').innerHTML=`<h2>${esc(c.name)} – Feuille de présence</h2><p>${from||to?'Période : '+(from?fd(from):'début')+' au '+(to?fd(to):'aujourd’hui'):'Toutes les dates'}. P = présent, A = absent, R = retard, J = absent justifié.</p><table><tr><th>Élève${R.map(r=>`<th>${fd(r.date).slice(0,5)}<br>${esc(r.ses)}`).join('')}<th>Abs.<th>Ret.<th>Taux</tr>${rows.map(o=>`<tr><td>${esc(o.s.n+' '+o.s.p)}${R.map(r=>`<td>${(r.st[o.s.id]||{}).s||''}`).join('')}<td>${o.A+o.J}<td>${o.R}<td>${o.taux==null?'':o.taux+'%'}</tr>`).join('')}</table>`;
-  print();return}
+  applyLang($('#pr'));print();return}
  if(b.id=='bk'){dl(new Blob([JSON.stringify(D)],{type:'application/json'}),'sauvegarde-presences-'+today()+'.json')}
 });
 document.addEventListener('change',e=>{
  const t=e.target,i=t.id;
- if(i=='ac'){cur.cls=t.value;unl.clear();render()}
+ if(i=='lg')setLang(t.value);
+  else if(i=='ac'){cur.cls=t.value;unl.clear();render()}
  else if(i=='ad'){cur.date=t.value||today();unl.clear();render()}
  else if(i=='as'){cur.ses=t.value.trim();unl.clear();render()}
  else if(i=='sc'){sc=t.value;render()}
