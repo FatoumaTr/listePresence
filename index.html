@@ -99,17 +99,15 @@ main .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:cent
 @media print{
  @page{size:landscape;margin:10mm}
  table,th,td{background:none!important}
- main,nav,#tt,#beta{display:none!important}#pr{display:block}
+ main,nav,#tt{display:none!important}#pr{display:block}
  html,body,:root[data-theme] body,:root[data-theme]{background:#fff;color:#000;padding:0}
  h2,p,span,b{color:#000}
  td,th{border:1px solid #999;font-size:11px;padding:3px;text-align:center;color:#000}
  td:first-child,th:first-child{text-align:start}
 }
-#beta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;padding:8px 12px;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);font-size:14px;text-align:center}
-#beta b{background:var(--acc);color:var(--onacc,#fff);border-radius:999px;padding:2px 10px;font-size:13px}
-#beta a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--acc);border-radius:10px;color:var(--link);font-weight:700;text-decoration:none}
+
+.wa{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--acc);border-radius:10px;color:var(--link);font-weight:700;text-decoration:none}
 </style></head><body>
-<div id="beta"></div>
 <main id="m"></main>
 <nav id="nv"></nav>
 <div id="tt"></div>
@@ -120,8 +118,7 @@ main .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:cent
    Utilise l'URL du projet et la clé "anon / public". JAMAIS la clé "service_role". */
 const SUPABASE_URL='https://zyywovtekdyovxtypgvz.supabase.co';
 const SUPABASE_KEY='sb_publishable_5TBkm-G7vbYfA5G7hLN6TQ_nupLt39s';
-/* ===== BÊTA : à modifier ici ===== */
-const BETA_FIN='31 janvier 2027';   /* date de fin de la bêta gratuite */
+/* ===== CONTACT : à modifier ici ===== */
 const WHATSAPP='221781736565';      /* ton numéro WhatsApp : indicatif pays + numéro, sans + ni espaces */
 /* ====================================================================== */
 </script>
@@ -257,21 +254,15 @@ document.addEventListener('click',e=>{if(e.target.id!='c-reset')return;colors={.
 const themeSel=()=>`<select id="th" aria-label="Thème" >${Object.keys(THEMES).map(k=>`<option value="${k}"${theme==k?' selected':''}>${THEMES[k][0]}</option>`).join('')}</select>`;
 applyTheme();
 function setLang(v){lang=v;try{localStorage.setItem('presences_lang',v)}catch(e){}
- lastEm=($('#em')||{}).value||lastEm;document.documentElement.lang=v;document.documentElement.dir=v=='ar'?'rtl':'ltr';document.title=v=='fr'?'Karnet':tr('Karnet');renderBeta();(user&&ready?keep:render)()}
+ lastEm=($('#em')||{}).value||lastEm;document.documentElement.lang=v;document.documentElement.dir=v=='ar'?'rtl':'ltr';document.title=v=='fr'?'Karnet':tr('Karnet');(user&&ready?keep:render)()}
 document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';
-function renderBeta(){
- const B={fr:['Bêta','Version gratuite jusqu’au '+BETA_FIN,'Nous écrire sur WhatsApp','Bonjour, je vous écris à propos de Karnet (version bêta) : '],
-  en:['Beta','Free version until '+BETA_FIN,'Message us on WhatsApp','Hello, I am writing about Karnet (beta version): '],
-  ar:['تجريبي','نسخة مجانية حتى '+BETA_FIN,'راسلنا عبر واتساب','مرحبا، أكتب إليكم بخصوص Karnet (النسخة التجريبية): ']}[lang]||[];
- $('#beta').innerHTML='<b>'+esc(B[0])+'</b><span>'+esc(B[1])+'</span><a href="https://wa.me/'+esc(WHATSAPP)+'?text='+encodeURIComponent(B[3])+'" target="_blank" rel="noopener">'+esc(B[2])+'</a>';
-}
+const waHref=()=>'https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent({fr:'Bonjour, je vous écris à propos de Karnet : ',en:'Hello, I am writing about Karnet: ',ar:'مرحبا، أكتب إليكم بخصوص Karnet: '}[lang]||'');
 const _al=window.alert.bind(window),_cf=window.confirm.bind(window),_pr=window.prompt.bind(window);
 window.alert=m=>_al(tr(m));window.confirm=m=>_cf(tr(m));window.prompt=(m,v)=>_pr(tr(m),v);
 
 let tmr;const toast=(t,ms=3500,ok)=>{const e=$('#tt');e.textContent=tr(t);e.style.background=ok?'var(--P)':'var(--A)';e.style.color=ok?'var(--on)':'#fff';e.style.display='block';clearTimeout(tmr);tmr=setTimeout(()=>e.style.display='none',ms)};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-renderBeta();
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const fd=d=>d.split('-').reverse().join('/');
 const LAB={P:'Présent',A:'Absent',R:'Retard',J:'Justifié'};
@@ -576,6 +567,10 @@ RULES.push(
 [/^Note déjà saisie : (.*)$/,{en:'Already entered: $1',ar:'مدخلة سابقًا: $1'}],
 [/^(\d+) note\(s\) importée\(s\)\.$/,{en:'$1 mark(s) imported.',ar:'تم استيراد $1 نقطة.'}]);
 
+Object.assign(DICT.en,{'Hors ligne : en attente d’envoi':'Offline: waiting to sync','Pas de connexion : tes modifications sont gardées sur ce téléphone et seront envoyées dès que possible.':'No connection: your changes are kept on this phone and will be sent as soon as possible.'});
+Object.assign(DICT.ar,{'Hors ligne : en attente d’envoi':'غير متصل: في انتظار الإرسال','Pas de connexion : tes modifications sont gardées sur ce téléphone et seront envoyées dès que possible.':'لا يوجد اتصال: تعديلاتك محفوظة على هذا الهاتف وسيتم إرسالها في أقرب وقت.'});
+Object.assign(DICT.en,{'Une question ?':'A question?','Écris-nous sur WhatsApp.':'Write to us on WhatsApp.','Nous écrire sur WhatsApp':'Message us on WhatsApp'});
+Object.assign(DICT.ar,{'Une question ?':'هل لديك سؤال؟','Écris-nous sur WhatsApp.':'راسلنا عبر واتساب.','Nous écrire sur WhatsApp':'راسلنا عبر واتساب'});
 const cfgOk=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL)&&SUPABASE_KEY.length>40&&window.supabase;
 const sb=cfgOk?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let user=null,ready=false,booted=false,mode=/type=recovery/.test(location.hash)?'recover':'login',lastEm='',lerr='',dirty=false,busy=false,sst='ok',lastUp=null,idle;
@@ -584,29 +579,75 @@ const ERR={'Invalid login credentials':'Email ou mot de passe incorrect.','Email
 const NET='Connexion au serveur impossible. Vérifie ta connexion internet, ouvre l’appli depuis ton lien Netlify (pas depuis un aperçu ou un fichier reçu) et vérifie que ton projet Supabase n’est pas en pause.';
 const isNet=m=>/NetworkError|Failed to fetch|Load failed|fetch/i.test(m||'');
 const em=e=>ERR[e.message]||(isNet(e.message)?NET:/signups not allowed/i.test(e.message)?'Les inscriptions sont fermées.':/password/i.test(e.message)?'Mot de passe trop faible (8 caractères minimum).':/rate|seconds/i.test(e.message)?'Trop de tentatives, réessaie dans une minute.':'Erreur : '+e.message);
-const ssText=()=>sst=='ok'?'Enregistré':sst=='wait'?'Enregistrement…':'Non enregistré';
+const ssText=()=>sst=='ok'?'Enregistré':sst=='wait'?'Enregistrement…':sst=='off'?'Hors ligne : en attente d’envoi':'Non enregistré';
 const showSt=()=>{const e=$('#ss');if(e)e.textContent=tr(ssText())};
+let offlineMode=false,warned=false;
+const CK=()=>'karnet_cache_v1_'+(user?user.id:'');
+function cacheSave(){try{localStorage.setItem(CK(),JSON.stringify({d:D,b:lastUp,p:(dirty||busy)?1:0}))}catch(e){}}
+function cacheLoad(){try{const c=JSON.parse(localStorage.getItem(CK()));return c&&c.d?c:null}catch(e){return null}}
+const rememberUser=()=>{try{localStorage.setItem('karnet_last_user',JSON.stringify({id:user.id,email:user.email}))}catch(e){}};
+const lastUser=()=>{try{const u=JSON.parse(localStorage.getItem('karnet_last_user'));return u&&u.id?u:null}catch(e){return null}};
+const forgetUser=()=>{try{localStorage.removeItem('karnet_last_user')}catch(e){}};
+const cacheFor=u=>{const o=user;user=u;const c=cacheLoad();user=o;return c};
+async function canReach(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);await fetch(SUPABASE_URL+'/auth/v1/health',{headers:{apikey:SUPABASE_KEY},cache:'no-store',signal:c.signal});clearTimeout(t);return true}catch(e){return false}}
 async function flush(){
- if(busy||!dirty||!user)return;busy=true;dirty=false;
- const{data:r,error}=await sb.from('app_data').upsert({user_id:user.id,data:D,updated_at:new Date().toISOString()}).select('updated_at').single();
+ if(busy||!dirty||!user)return;
+ if(offlineMode||!navigator.onLine){sst='off';showSt();return}
+ busy=true;dirty=false;let err=null;
+ try{
+  const{data:cu,error:e1}=await sb.from('app_data').select('updated_at').maybeSingle();
+  if(e1)throw e1;
+  if(cu&&cu.updated_at!==lastUp){
+   try{localStorage.setItem('karnet_backup_'+user.id,JSON.stringify({t:Date.now(),d:D}))}catch(e){}
+   if(!confirm('Ce carnet a aussi été modifié sur un autre appareil. OK = garder les modifications de ce téléphone (elles remplacent l’autre version). Annuler = reprendre la version en ligne (les modifications de ce téléphone seront perdues).')){
+    const{data:sv,error:e2}=await sb.from('app_data').select('data,updated_at').maybeSingle();
+    if(e2)throw e2;
+    D=Object.assign(blank(),sv.data);lastUp=sv.updated_at;busy=false;sst='ok';cacheSave();showSt();keep();return}
+  }
+  const{data:r,error}=await sb.from('app_data').upsert({user_id:user.id,data:D,updated_at:new Date().toISOString()}).select('updated_at').single();
+  if(error)throw error;lastUp=r&&r.updated_at;
+ }catch(e){err=e}
  busy=false;
- if(error){dirty=true;sst='err';toast('Non enregistré : vérifie ta connexion internet.')}else{lastUp=r&&r.updated_at;sst=dirty?'wait':'ok'}
- showSt();if(dirty&&sst=='wait')flush();
+ if(err){dirty=true;sst=isNet(err.message)?'off':'err';if(!warned){warned=true;toast(sst=='off'?'Pas de connexion : tes modifications sont gardées sur ce téléphone et seront envoyées dès que possible.':'Non enregistré : '+err.message)}}
+ else{warned=false;sst=dirty?'wait':'ok'}
+ cacheSave();showSt();if(!err&&dirty)flush();
 }
-const save=()=>{dirty=true;sst='wait';showSt();flush()};
-const bump=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(dirty){bump();return}sb.auth.signOut()},9e5)};
+const save=()=>{dirty=true;sst='wait';cacheSave();showSt();flush()};
+const bump=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(dirty||offlineMode||!navigator.onLine){bump();return}sb.auth.signOut()},9e5)};
 async function loadData(){
  ready=false;lerr='';render();
- const{data,error}=await sb.from('app_data').select('data,updated_at').maybeSingle();
- if(error){lerr=isNet(error.message)?NET:/app_data|relation|schema/i.test(error.message)?'Table « app_data » inaccessible. Détail : '+error.message:'Chargement impossible : '+error.message;render();return}
- D=Object.assign(blank(),data?data.data:{});lastUp=data?data.updated_at:null;sc='';cur={cls:'',date:today(),ses:''};ready=true;render();bump();
+ let data=null,error=null;
+ if(offlineMode||!navigator.onLine)error={message:'Failed to fetch'};
+ else try{({data,error}=await sb.from('app_data').select('data,updated_at').maybeSingle())}catch(e){error=e}
+ const c=cacheLoad();
+ if(error){
+  if(c&&isNet(error.message)){offlineMode=true;D=Object.assign(blank(),c.d);lastUp=c.b;dirty=!!c.p;sst='off';sc='';cur={cls:'',date:today(),ses:''};ready=true;render();bump();return}
+  lerr=isNet(error.message)?NET:/app_data|relation|schema/i.test(error.message)?'Table « app_data » inaccessible. Détail : '+error.message:'Chargement impossible : '+error.message;render();return}
+ offlineMode=false;
+ if(c&&c.p){D=Object.assign(blank(),c.d);lastUp=c.b;dirty=true;sst='wait'}
+ else{D=Object.assign(blank(),data?data.data:{});lastUp=data?data.updated_at:null;dirty=false;sst='ok';cacheSave()}
+ sc='';cur={cls:'',date:today(),ses:''};ready=true;render();bump();if(dirty)flush();
 }
 async function refresh(){
- if(!user||!ready||dirty||busy)return;
- const{data}=await sb.from('app_data').select('data,updated_at').maybeSingle();
- if(data&&data.updated_at!==lastUp&&!dirty&&!busy){D=Object.assign(blank(),data.data);lastUp=data.updated_at;keep()}
+ if(!user||!ready||dirty||busy||offlineMode)return;
+ let r;try{r=await sb.from('app_data').select('data,updated_at').maybeSingle()}catch(e){return}
+ const data=r.data;
+ if(data&&data.updated_at!==lastUp&&!dirty&&!busy){D=Object.assign(blank(),data.data);lastUp=data.updated_at;cacheSave();keep()}
 }
-async function logout(){if(dirty)await flush();await sb.auth.signOut()}
+async function reconnect(){
+ if(!offlineMode||busy)return;
+ let ss=null;try{ss=(await sb.auth.getSession()).data.session}catch(e){}
+ if(ss){offlineMode=false;user=ss.user;rememberUser();flush();refresh();return}
+ if(await canReach()){lastEm=user?user.email||'':lastEm;user=null;ready=false;offlineMode=false;dirty=false;D=blank();mode='login';render()}
+}
+async function logout(){
+ if(dirty)await flush();
+ if(dirty&&!confirm('Des modifications ne sont pas encore envoyées (pas de connexion). Si tu te déconnectes maintenant, elles seront perdues. Te déconnecter quand même ?'))return;
+ forgetUser();try{localStorage.removeItem(CK())}catch(e){}
+ offlineMode=false;
+ let r=null;try{r=await sb.auth.signOut()}catch(e){}
+ if(!r||r.error)await sb.auth.signOut({scope:'local'});
+}
 async function doAuth(){
  const email=$('#em').value.trim(),pw=$('#pw').value;
  if(!email||!pw)return toast('Écris ton email et ton mot de passe.');
@@ -650,7 +691,7 @@ const cfgUI=()=>`<div class="auth">${brand('Karnet',window.supabase?'Configurati
 let prevTab='appel';
 const topbar=()=>{if(tab!='param')prevTab=tab;return `<div class="top"><b class="brand">Karnet</b><span id="ss">${ssText()}</span><button id="set" data-t="${tab=='param'?prevTab:'param'}">${tab=='param'?'Retour':'Paramètres'}</button></div>`};
 const vParam=()=>`<div class="card"><b>Apparence</b><label>Thème${themeSel()}</label><label>Langue${langSel()}</label></div>${colorUI()}
-<div class="card"><b>Mon compte</b><p class="mut">${esc(user.email)}</p><button id="lk" style="width:100%">Se déconnecter</button></div>`;
+<div class="card"><b>Mon compte</b><p class="mut">${esc(user.email)}</p><button id="lk" style="width:100%">Se déconnecter</button></div><div class="card"><b>Une question ?</b><p class="mut">Écris-nous sur WhatsApp.</p><a class="wa" href="${waHref()}" target="_blank" rel="noopener">Nous écrire sur WhatsApp</a></div>`;
 function render0(){
  if(!sb){$('#nv').innerHTML='';$('#m').innerHTML=cfgUI();return}
  if(!booted||(user&&!ready&&mode!='recover')){$('#nv').innerHTML='';$('#m').innerHTML=loadUI();return}
@@ -731,14 +772,16 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key!='Enter')return;const i=e.target.id;if(i=='pw'&&mode=='login'||i=='pw2')doAuth();else if(i=='np2')newPw()});
 ['click','touchstart','keydown'].forEach(v=>document.addEventListener(v,()=>{if(user&&ready)bump()},true));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
-window.addEventListener('online',flush);setInterval(()=>{if(dirty)flush()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)offlineMode?reconnect():refresh()});
+window.addEventListener('online',()=>offlineMode?reconnect():flush());setInterval(()=>{if(offlineMode)reconnect();else if(dirty)flush()},20000);
 if(sb){
- sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>{
+ sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(async()=>{
   booted=true;
   if(ev=='PASSWORD_RECOVERY'){mode='recover';user=ses&&ses.user;render();return}
-  if(ses&&ses.user){if(!user||user.id!=ses.user.id){user=ses.user;if(mode!='recover')loadData();else render()}}
-  else{user=null;ready=false;D=blank();tab=prevTab='appel';nform=null;nimp=null;ntxt='';nmat='';nev='';nsub='saisie';clearTimeout(idle);$('#pr').innerHTML='';if(mode!='recover')mode='login';render()}
+  if(ses&&ses.user){if(!user||user.id!=ses.user.id){user=ses.user;rememberUser();if(mode!='recover')loadData();else render()}else if(offlineMode){offlineMode=false;user=ses.user;flush();refresh()}}
+  else{if(ev!='SIGNED_OUT'&&!user&&mode!='recover'){const lu=lastUser();if(lu&&cacheFor(lu)&&!(await canReach())){user=lu;offlineMode=true;loadData();return}}
+   if(ev=='SIGNED_OUT')forgetUser();
+   user=null;ready=false;offlineMode=false;dirty=false;D=blank();tab=prevTab='appel';nform=null;nimp=null;ntxt='';nmat='';nev='';nsub='saisie';clearTimeout(idle);$('#pr').innerHTML='';if(mode!='recover')mode='login';render()}
  },0)});
  setTimeout(()=>{if(!booted){booted=true;render()}},4000);
 }
