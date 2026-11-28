@@ -1,20 +1,26 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Appel – Présences</title>
+<title>Karnet</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="karnet-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Karnet">
 <style>
-:root{color-scheme:dark;--bg:#071a33;--card:rgba(9,30,58,.72);--ink:#e8f1ff;--mut:#9fb6d4;--line:rgba(125,185,255,.2);--acc:#2b7de9;--on:#06101f;--P:#4ade80;--A:#f87171;--R:#fbbf24;--J:#60a5fa;--bgimg:radial-gradient(1000px 520px at 50% -6%,rgba(46,134,222,.5),transparent 70%),linear-gradient(180deg,#0b2f55 0%,#081f3b 42%,#050f20 100%)}
-html{background:#050f20}
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+:root{color-scheme:light;--bg:#fff;--page:#f3f4f6;--card:#fff;--ink:#1f2937;--mut:#5b6573;--line:#dde1e7;--acc:#2f6690;--link:#245278;--on:#fff;--P:#15803d;--A:#c0362c;--R:#935f00;--J:#2563a8}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17191c;--page:#121315;--card:#1d1f23;--ink:#e8e9eb;--mut:#a3a9b3;--line:#32363d;--acc:#3d7cab;--link:#8dc0e6;--on:#101113;--P:#4ade80;--A:#f87171;--R:#fbbf24;--J:#60a5fa}
+html{background:var(--page)}
 *{box-sizing:border-box}
-body{margin:0;font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);padding-bottom:84px;background:var(--bgimg);background-attachment:fixed}
+body{margin:0;font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);padding-bottom:84px;background:var(--page)}
+select option{background:var(--bg);color:var(--ink)}
 main{max-width:760px;margin:0 auto;padding:12px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-nav button{flex:1;min-height:64px;border:0;border-radius:0;background:none;font-size:13px;color:var(--mut)}
-nav button.on{color:#9ccbff;font-weight:700;box-shadow:inset 0 3px #4a94f0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 28px rgba(0,0,0,.28)}
+nav button{flex:1;min-width:0;padding:0 2px;min-height:64px;border:0;border-radius:0;background:none;font-size:13px;color:var(--mut)}
+nav button.on{color:var(--link);font-weight:700;box-shadow:inset 0 3px var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 3px rgba(0,0,0,.07)}
 button{font:inherit;min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.big{background:var(--acc);color:#fff;border:0;font-weight:700;width:100%;margin:8px 0}
+.big{background:var(--acc);color:var(--onacc,#fff);border:0;font-weight:700;width:100%;margin:8px 0}
 .dng{color:var(--A)}
 input,select,textarea{width:100%;font:inherit;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 label{display:block;font-size:14px;color:var(--mut);margin:6px 0}
@@ -39,20 +45,67 @@ tr.al td{color:var(--A);font-weight:700}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:8px}
 .seg button{border:0;background:none;min-height:44px;color:var(--mut)}.seg button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .pwrap{display:flex;gap:6px;align-items:center}.pwrap input{flex:1;width:auto;min-width:0}.eye{flex:0 0 auto;min-height:48px;padding:0 12px;font-size:14px}
-.link{border:0;background:none;color:#8cc3ff;width:100%;margin-top:4px;text-decoration:underline}
+.link{border:0;background:none;color:var(--link);width:100%;margin-top:4px;text-decoration:underline}
 .top{align-items:center;justify-content:space-between}
 .langbar{text-align:end;margin-bottom:10px}
 input[type=email],input[type=password]{direction:ltr}
+.seg3{grid-template-columns:repeat(3,1fr);background:var(--card)}.seg3 button.on{background:var(--acc);color:var(--onacc,#fff)}
+.li .nbox{display:flex;gap:6px;flex:0 0 auto}.li .nbox input{width:84px;min-height:44px;text-align:center;direction:ltr}.li .nbox button{min-height:44px;margin:0;font-size:13px}
+input.bad{border:2px solid var(--A)}
+.nfile{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px dashed var(--line);border-radius:10px;color:var(--ink);cursor:pointer;margin-bottom:8px}
+.nchk{display:flex;gap:8px;align-items:center}.nchk input{width:22px;min-height:22px}
+.langbar{display:flex;gap:8px;justify-content:flex-end}
+.types{display:flex;gap:6px}.types button{flex:1;min-width:0;padding:0 4px}.types button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc,#fff);font-weight:700}
+.types button{font-size:15px}
+#cp{text-align:start}#cp[hidden]{display:none}#cp summary{cursor:pointer;min-height:32px;font-weight:700}input[type=color]{padding:4px;cursor:pointer}
+.auth h1{text-align:center}.logo{max-width:100%;height:auto;background:#fff;border-radius:6px}
 #pr{display:none}
+/* ===== Présentation : sobre, à plat, lignes et tableaux ===== */
+body{font:16px/1.45 "Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:68px}
+main{max-width:720px;padding:0 12px 16px}
+button,input,select,textarea{border-radius:4px}
+button,input,select{min-height:42px}
+input,select,textarea{border-color:color-mix(in srgb,var(--ink) 28%,transparent)}
+button{border-color:color-mix(in srgb,var(--ink) 28%,transparent);font-size:15px}
+button:active{filter:brightness(.92)}
+:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+.big{font-weight:600;min-height:44px}
+.row>label.btn,.nfile{border-radius:4px;font-size:15px}
+.card,:root[data-theme] .card{border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:12px;margin:12px 0}
+label{font-size:13px;margin:6px 0}
+.top{background:var(--acc);color:var(--onacc,#fff);margin:0 -12px;padding:10px 12px}
+.st{border-radius:0;margin:-1px 0 0;border-color:var(--line);padding:10px 12px}
+.b{gap:0}.b button{min-height:42px;border-width:1px;border-radius:0;margin-inline-start:-1px;border-color:color-mix(in srgb,var(--ink) 28%,transparent);font-weight:400;font-size:14px}
+.b button.on{border-color:var(--c);font-weight:700;position:relative}
+.done span{font-size:16px}.done button{min-height:38px}
+.seg,.seg3{background:none;padding:0;gap:0;border-radius:0;border-bottom:1px solid var(--line);margin:12px 0}
+.seg button,.seg button.on,.seg3 button.on{background:none;box-shadow:none;border:0;border-radius:0;border-bottom:3px solid transparent;color:var(--mut)}
+.seg button.on,.seg3 button.on{color:var(--link);border-bottom-color:var(--acc);font-weight:700}
+.types{gap:0}.types button{border-radius:0;margin-inline-start:-1px}
+table{border:1px solid var(--line)}th{background:color-mix(in srgb,var(--ink) 7%,transparent);font-size:13px}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.li{padding:5px 0}.li button{min-height:36px;font-size:14px}
+nav{backdrop-filter:none;-webkit-backdrop-filter:none}
+nav button{min-height:54px;font-size:12px}
+nav button.on{background:color-mix(in srgb,var(--acc) 12%,transparent);box-shadow:inset 0 3px var(--acc)}
+#tt{border-radius:4px;bottom:64px;max-width:696px;margin:auto;font-weight:400}
+.warn{border-radius:4px}
+.auth{margin-top:24px;text-align:start}.auth h1{font-size:22px}.link{text-align:start;padding:0}
+details#cp summary{font-size:15px}
+main .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}
+.top>.brand{font-size:18px}.top>#ss{grid-row:2;font-size:12px;opacity:.85}
+.top>#set{grid-column:2;grid-row:1/3;min-height:40px;background:transparent;color:inherit;border:1px solid currentColor;font-size:14px}
+@media(min-width:760px){.big{width:auto;min-width:200px}.auth .big{width:100%}}
 @media print{
  @page{size:landscape;margin:10mm}
- main,nav,#bg{display:none}#pr{display:block}
- body{background:#fff;color:#000;padding:0}
+ table,th,td{background:none!important}
+ main,nav,#tt{display:none!important}#pr{display:block}
+ html,body,:root[data-theme] body,:root[data-theme]{background:#fff;color:#000;padding:0}
+ h2,p,span,b{color:#000}
  td,th{border:1px solid #999;font-size:11px;padding:3px;text-align:center;color:#000}
  td:first-child,th:first-child{text-align:start}
 }
 </style></head><body>
-<svg id="bg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="gl"><stop offset="0" stop-color="#9fe0ff" stop-opacity=".85"/><stop offset=".3" stop-color="#4aa8f0" stop-opacity=".3"/><stop offset="1" stop-color="#4aa8f0" stop-opacity="0"/></radialGradient></defs><g fill="none" stroke="#4aa8f0" stroke-opacity=".2" stroke-width="1.2" stroke-linejoin="round"><path d="M160 440 L160 280 L0 280 L0 320"/><path d="M240 960 L400 960 L400 1000"/><path d="M720 120 L720 80 L680 80 L700 100 L780 20"/><path d="M480 880 L480 800 L360 920"/><path d="M560 840 L640 840 L640 1000 L800 1000 L800 960"/><path d="M520 0 L720 0 L620 0 L860 0"/><path d="M320 360 L280 320 L360 240 L360 0 L280 0"/><path d="M520 520 L440 520 L440 680 L280 680"/><path d="M40 880 L80 880 L80 720 L0 720 L120 600"/><path d="M1000 680 L1000 640 L880 640 L880 840 L960 920 L960 840"/><path d="M120 960 L120 1000 L320 1000 L240 920 L160 1000"/><path d="M800 160 L920 280 L920 440"/><path d="M640 160 L560 160 L560 0 L600 0 L600 40 L520 40"/><path d="M720 600 L760 640 L760 840"/><path d="M80 560 L80 760 L0 860 L40 900 L0 900"/><path d="M640 840 L640 640 L880 640 L880 840 L860 860 L860 820"/><path d="M600 840 L440 840 L440 960 L320 840 L320 1000 L400 1000"/><path d="M760 640 L760 720 L920 720 L820 620 L940 620"/><path d="M80 560 L280 560 L280 400 L360 400 L360 520"/><path d="M680 200 L800 200 L800 120"/><path d="M720 280 L720 440 L880 440 L880 680"/><path d="M120 200 L120 240 L240 120 L240 280"/><path d="M240 0 L260 20 L280 40 L280 0"/><path d="M440 400 L440 480 L420 460 L420 380"/><path d="M520 640 L600 560 L720 560 L720 320 L700 300 L700 60"/><path d="M360 80 L420 20 L420 100 L260 100 L380 0 L300 0"/><path d="M640 560 L640 600 L720 600 L720 480"/><path d="M800 680 L800 800 L880 880"/><path d="M160 640 L80 720 L80 640"/><path d="M560 280 L560 240 L640 240 L640 120 L480 120"/><path d="M760 200 L760 400 L860 300 L860 540"/><path d="M480 800 L240 800 L240 960 L320 1000"/></g><g fill="none" stroke="#5db4f5" stroke-opacity=".38" stroke-width="1.2"><circle cx="160" cy="280" r="3.5"/><circle cx="680" cy="80" r="3.5"/><circle cx="700" cy="100" r="4"/><circle cx="480" cy="800" r="3.5"/><circle cx="360" cy="920" r="3"/><circle cx="720" cy="0" r="3"/><circle cx="620" cy="0" r="3.5"/><circle cx="860" cy="0" r="4"/><circle cx="440" cy="680" r="3.5"/><circle cx="80" cy="880" r="3"/><circle cx="0" cy="720" r="3.5"/><circle cx="1000" cy="640" r="3.5"/><circle cx="880" cy="640" r="3"/><circle cx="880" cy="840" r="3.5"/><circle cx="960" cy="920" r="4"/><circle cx="960" cy="840" r="3"/><circle cx="120" cy="1000" r="3"/><circle cx="320" cy="1000" r="4"/><circle cx="240" cy="920" r="3"/><circle cx="920" cy="280" r="4"/><circle cx="920" cy="440" r="3"/><circle cx="560" cy="160" r="3"/><circle cx="560" cy="0" r="3.5"/><circle cx="600" cy="40" r="3"/><circle cx="760" cy="840" r="4"/><circle cx="80" cy="760" r="4"/><circle cx="0" cy="860" r="4"/><circle cx="40" cy="900" r="4"/><circle cx="0" cy="900" r="4"/><circle cx="640" cy="640" r="3.5"/><circle cx="880" cy="640" r="3.5"/><circle cx="860" cy="820" r="4"/><circle cx="440" cy="960" r="3"/><circle cx="320" cy="840" r="4"/><circle cx="940" cy="620" r="3"/><circle cx="280" cy="560" r="3.5"/><circle cx="280" cy="400" r="3.5"/><circle cx="360" cy="400" r="3"/><circle cx="360" cy="520" r="3"/><circle cx="800" cy="200" r="4"/><circle cx="800" cy="120" r="3"/><circle cx="720" cy="440" r="3"/><circle cx="880" cy="440" r="4"/><circle cx="880" cy="680" r="3.5"/><circle cx="120" cy="240" r="3"/><circle cx="240" cy="120" r="4"/><circle cx="240" cy="280" r="3"/><circle cx="260" cy="20" r="3"/><circle cx="280" cy="40" r="4"/><circle cx="280" cy="0" r="3"/><circle cx="440" cy="480" r="4"/><circle cx="600" cy="560" r="3.5"/><circle cx="700" cy="60" r="4"/><circle cx="420" cy="20" r="3.5"/><circle cx="380" cy="0" r="4"/><circle cx="300" cy="0" r="3.5"/><circle cx="720" cy="480" r="3"/><circle cx="800" cy="800" r="3.5"/><circle cx="80" cy="640" r="3.5"/><circle cx="560" cy="240" r="3.5"/><circle cx="640" cy="120" r="3"/><circle cx="760" cy="400" r="3.5"/><circle cx="860" cy="300" r="3.5"/><circle cx="240" cy="800" r="3"/><circle cx="240" cy="960" r="4"/></g><g fill="none" stroke="#7cc4ff" stroke-linecap="round" stroke-width="2.6"><path stroke-opacity="0.14" d="M362 78h.1M362 100h.1M384 122h.1M395 133h.1M406 100h.1M406 166h.1M417 89h.1M417 155h.1M428 155h.1M439 100h.1M439 122h.1M439 166h.1M450 155h.1M461 78h.1M461 100h.1M461 133h.1M472 56h.1M483 78h.1M483 144h.1M494 100h.1M494 144h.1M505 89h.1M516 89h.1M538 78h.1M538 89h.1M538 111h.1M549 100h.1M637 319h.1M659 352h.1M670 319h.1M670 330h.1M670 341h.1M681 308h.1M681 330h.1M692 330h.1M692 363h.1M703 286h.1M703 319h.1M703 330h.1M703 363h.1M714 363h.1M725 319h.1M725 330h.1M736 308h.1M736 341h.1M747 341h.1M758 319h.1M758 352h.1M76 514h.1M109 514h.1M120 503h.1M131 481h.1M131 492h.1M142 558h.1M164 514h.1M164 525h.1M164 547h.1M175 481h.1M175 525h.1M175 536h.1M186 525h.1M186 558h.1M197 514h.1M208 514h.1M557 673h.1M568 673h.1M579 662h.1M579 717h.1M590 695h.1M601 695h.1M601 706h.1M601 728h.1M612 695h.1M623 695h.1M623 750h.1M634 651h.1M634 739h.1M645 728h.1M645 739h.1M656 662h.1M656 695h.1M656 739h.1M667 728h.1M667 739h.1M667 750h.1M689 673h.1M689 717h.1M689 739h.1M700 728h.1M711 684h.1M722 673h.1"/><path stroke-opacity="0.24" d="M362 89h.1M384 133h.1M395 78h.1M395 100h.1M406 111h.1M406 122h.1M417 67h.1M417 100h.1M417 122h.1M428 111h.1M428 122h.1M439 67h.1M439 78h.1M450 67h.1M450 89h.1M450 111h.1M450 122h.1M461 111h.1M472 100h.1M472 111h.1M472 155h.1M472 166h.1M483 89h.1M483 111h.1M494 89h.1M494 111h.1M505 111h.1M516 56h.1M516 122h.1M527 78h.1M527 100h.1M527 122h.1M549 144h.1M560 122h.1M571 111h.1M571 122h.1M648 341h.1M659 297h.1M659 319h.1M659 341h.1M692 297h.1M692 341h.1M714 330h.1M736 363h.1M758 330h.1M76 525h.1M87 514h.1M87 536h.1M98 492h.1M98 503h.1M120 525h.1M131 503h.1M131 525h.1M142 503h.1M153 503h.1M153 514h.1M153 525h.1M153 536h.1M164 503h.1M164 536h.1M208 536h.1M230 503h.1M546 717h.1M557 728h.1M568 695h.1M568 706h.1M579 684h.1M579 695h.1M579 706h.1M590 673h.1M590 739h.1M612 651h.1M612 673h.1M612 706h.1M623 728h.1M634 673h.1M634 695h.1M634 706h.1M645 662h.1M645 673h.1M645 706h.1M645 717h.1M656 673h.1M667 673h.1M667 695h.1M678 662h.1M678 717h.1M678 728h.1M689 706h.1M711 695h.1M711 728h.1M711 739h.1"/><path stroke-opacity="0.36" d="M351 122h.1M373 78h.1M384 78h.1M395 89h.1M395 111h.1M406 155h.1M417 78h.1M417 111h.1M428 78h.1M428 133h.1M428 144h.1M439 89h.1M439 111h.1M450 56h.1M450 78h.1M450 100h.1M461 67h.1M461 89h.1M461 122h.1M472 78h.1M472 89h.1M472 122h.1M483 100h.1M483 122h.1M483 133h.1M494 67h.1M494 122h.1M494 133h.1M505 100h.1M505 122h.1M505 133h.1M505 144h.1M516 78h.1M516 100h.1M516 111h.1M516 133h.1M527 67h.1M527 89h.1M527 133h.1M527 155h.1M538 122h.1M538 144h.1M538 155h.1M549 122h.1M560 100h.1M560 111h.1M582 133h.1M637 341h.1M648 308h.1M648 319h.1M659 330h.1M670 352h.1M670 374h.1M681 297h.1M681 341h.1M681 352h.1M692 319h.1M692 352h.1M714 308h.1M714 341h.1M714 352h.1M725 308h.1M736 297h.1M736 330h.1M747 297h.1M747 319h.1M769 308h.1M87 525h.1M98 536h.1M109 536h.1M120 481h.1M120 492h.1M120 514h.1M120 536h.1M131 514h.1M131 536h.1M142 514h.1M142 525h.1M142 536h.1M142 547h.1M153 547h.1M164 492h.1M175 514h.1M175 547h.1M175 558h.1M186 492h.1M186 503h.1M186 514h.1M186 536h.1M197 503h.1M197 525h.1M197 536h.1M219 514h.1M557 695h.1M590 662h.1M590 684h.1M601 662h.1M601 717h.1M601 739h.1M612 684h.1M612 717h.1M612 739h.1M634 684h.1M645 684h.1M645 695h.1M656 684h.1M656 706h.1M656 717h.1M656 728h.1M667 684h.1M667 706h.1M667 717h.1M678 684h.1M689 684h.1M700 684h.1M711 673h.1M722 695h.1"/></g><g><circle cx="860" cy="860" r="17" fill="url(#gl)"/><circle cx="860" cy="860" r="2.4" fill="#d6f1ff"/><circle cx="280" cy="560" r="17" fill="url(#gl)"/><circle cx="280" cy="560" r="2.4" fill="#d6f1ff"/><circle cx="420" cy="20" r="17" fill="url(#gl)"/><circle cx="420" cy="20" r="2.4" fill="#d6f1ff"/><circle cx="800" cy="1000" r="17" fill="url(#gl)"/><circle cx="800" cy="1000" r="2.4" fill="#d6f1ff"/><circle cx="440" cy="480" r="17" fill="url(#gl)"/><circle cx="440" cy="480" r="2.4" fill="#d6f1ff"/><circle cx="400" cy="1000" r="17" fill="url(#gl)"/><circle cx="400" cy="1000" r="2.4" fill="#d6f1ff"/><circle cx="0" cy="720" r="17" fill="url(#gl)"/><circle cx="0" cy="720" r="2.4" fill="#d6f1ff"/><circle cx="720" cy="440" r="17" fill="url(#gl)"/><circle cx="720" cy="440" r="2.4" fill="#d6f1ff"/><circle cx="760" cy="840" r="17" fill="url(#gl)"/><circle cx="760" cy="840" r="2.4" fill="#d6f1ff"/><circle cx="300" cy="0" r="17" fill="url(#gl)"/><circle cx="300" cy="0" r="2.4" fill="#d6f1ff"/><circle cx="80" cy="880" r="17" fill="url(#gl)"/><circle cx="80" cy="880" r="2.4" fill="#d6f1ff"/><circle cx="720" cy="80" r="17" fill="url(#gl)"/><circle cx="720" cy="80" r="2.4" fill="#d6f1ff"/><circle cx="820" cy="620" r="17" fill="url(#gl)"/><circle cx="820" cy="620" r="2.4" fill="#d6f1ff"/><circle cx="920" cy="280" r="17" fill="url(#gl)"/><circle cx="920" cy="280" r="2.4" fill="#d6f1ff"/></g></svg>
 <main id="m"></main>
 <nav id="nv"></nav>
 <div id="tt"></div>
@@ -67,20 +120,20 @@ const SUPABASE_KEY='sb_publishable_5TBkm-G7vbYfA5G7hLN6TQ_nupLt39s';
 </script>
 <script>
 const $=s=>document.querySelector(s),K='presences_v1';
-const blank=()=>({classes:[],records:{},seuil:3,sessions:[]});
+const blank=()=>({classes:[],records:{},seuil:3,sessions:[],evals:[]});
 let D=blank();
 
 /* ===== Langues : français (source), English, العربية ===== */
 const DICT={en:{
-'Appel · Présences':'Roll call · Attendance','Ton registre de présence, protégé et disponible sur tous tes appareils.':'Your attendance register, protected and available on all your devices.',
+'Ton registre de présence, protégé et disponible sur tous tes appareils.':'Your attendance register, protected and available on all your devices.',
 'Connexion':'Log in','Créer un compte':'Create account','Adresse email':'Email address','Mot de passe':'Password','Mot de passe (8 caractères minimum)':'Password (at least 8 characters)','Répète le mot de passe':'Repeat the password','Créer mon compte':'Create my account','Se connecter':'Log in','Mot de passe oublié ?':'Forgot password?',
-'🔒 Tes données sont privées : seul ton compte peut les lire.':'🔒 Your data is private: only your account can read it.','Afficher':'Show','Masquer':'Hide',
+'Tes données sont privées : seul ton compte peut les lire.':'Your data is private: only your account can read it.','Afficher':'Show','Masquer':'Hide',
 'Nouveau mot de passe':'New password','Choisis un nouveau mot de passe.':'Choose a new password.','Répète-le':'Repeat it','Enregistrer':'Save','Chargement…':'Loading…','Réessayer':'Try again','Se déconnecter':'Log out','Déconnexion':'Log out',
 'Connexion au serveur impossible. Vérifie ta connexion internet, ouvre l’appli depuis ton lien Netlify (pas depuis un aperçu ou un fichier reçu) et vérifie que ton projet Supabase n’est pas en pause.':'Cannot reach the server. Check your internet connection, open the app from its original link (not from a preview or a received file) and make sure the Supabase project is not paused.',
 'Configuration à terminer : ouvre le fichier et remplis SUPABASE_URL et SUPABASE_KEY tout en haut.':'Setup not finished: open the file and fill in SUPABASE_URL and SUPABASE_KEY at the very top.','Impossible de charger le service en ligne. Vérifie ta connexion internet.':'Cannot load the online service. Check your internet connection.',
-'☁ Enregistré':'☁ Saved','⏳ Enregistrement…':'⏳ Saving…','⚠ Non enregistré':'⚠ Not saved',
-'✔ Appel':'✔ Roll call','🕘 Historique':'🕘 History','📊 Stats':'📊 Stats','👥 Classes':'👥 Classes','⬇ Export':'⬇ Export',
-'Classe':'Class','Date':'Date','Séance / matière':'Session / subject','✔ Tous présents':'✔ All present','Présent':'Present','Absent':'Absent','Retard':'Late','Justifié':'Excused','✔ Présent':'✔ Present','✔ Absent':'✔ Absent','✔ Retard':'✔ Late','✔ Justifié':'✔ Excused','Modifier':'Edit','Supprimer':'Delete',
+'Enregistré':'Saved','Enregistrement…':'Saving…','Non enregistré':'Not saved',
+'Appel':'Roll call','Historique':'History','Stats':'Stats','Classes':'Classes','Export':'Export',
+'Classe':'Class','Date':'Date','Séance / matière':'Session / subject','Tous présents':'All present','Présent':'Present','Absent':'Absent','Retard':'Late','Justifié':'Excused','Présent':'Present','Absent':'Absent','Retard':'Late','Justifié':'Excused','Modifier':'Edit','Supprimer':'Delete',
 'ex. Maths 8h':'e.g. Maths 8am','Motif (maladie, transport…)':'Reason (illness, transport…)','Nom de la nouvelle classe':'New class name','Nom':'Last name','Prénom':'First name',
 'Commence par créer une classe dans l’onglet':'Start by creating a class in the tab','Classes':'Classes','Aucun appel enregistré pour cette classe.':'No roll call saved for this class.',
 'Du':'From','Au':'To','Alerte à partir de … absences non justifiées':'Alert from … unexcused absences','· taux de présence de la classe :':'· class attendance rate:',
@@ -102,15 +155,15 @@ const DICT={en:{
 'Remplacer toutes les données actuelles par cette sauvegarde ?':'Replace all current data with this backup?','Ce fichier n’est pas une sauvegarde valide.':'This file is not a valid backup.',
 'P':'P','A':'A','R':'L','J':'E'},
 ar:{
-'Appel · Présences':'المناداة · الحضور','Ton registre de présence, protégé et disponible sur tous tes appareils.':'سجل حضورك، محمي ومتاح على جميع أجهزتك.',
+'Ton registre de présence, protégé et disponible sur tous tes appareils.':'سجل حضورك، محمي ومتاح على جميع أجهزتك.',
 'Connexion':'تسجيل الدخول','Créer un compte':'إنشاء حساب','Adresse email':'البريد الإلكتروني','Mot de passe':'كلمة المرور','Mot de passe (8 caractères minimum)':'كلمة المرور (8 أحرف على الأقل)','Répète le mot de passe':'أعد كتابة كلمة المرور','Créer mon compte':'إنشاء حسابي','Se connecter':'دخول','Mot de passe oublié ?':'نسيت كلمة المرور؟',
-'🔒 Tes données sont privées : seul ton compte peut les lire.':'🔒 بياناتك خاصة: حسابك وحده يستطيع قراءتها.','Afficher':'إظهار','Masquer':'إخفاء',
+'Tes données sont privées : seul ton compte peut les lire.':'بياناتك خاصة: حسابك وحده يستطيع قراءتها.','Afficher':'إظهار','Masquer':'إخفاء',
 'Nouveau mot de passe':'كلمة مرور جديدة','Choisis un nouveau mot de passe.':'اختر كلمة مرور جديدة.','Répète-le':'أعد كتابتها','Enregistrer':'حفظ','Chargement…':'جارٍ التحميل…','Réessayer':'إعادة المحاولة','Se déconnecter':'تسجيل الخروج','Déconnexion':'خروج',
 'Connexion au serveur impossible. Vérifie ta connexion internet, ouvre l’appli depuis ton lien Netlify (pas depuis un aperçu ou un fichier reçu) et vérifie que ton projet Supabase n’est pas en pause.':'تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت، وافتح التطبيق من رابطه الأصلي، وتأكد أن مشروع Supabase غير متوقف.',
 'Configuration à terminer : ouvre le fichier et remplis SUPABASE_URL et SUPABASE_KEY tout en haut.':'الإعداد غير مكتمل: افتح الملف واملأ SUPABASE_URL و SUPABASE_KEY في أعلاه.','Impossible de charger le service en ligne. Vérifie ta connexion internet.':'تعذر تحميل الخدمة. تحقق من اتصالك بالإنترنت.',
-'☁ Enregistré':'☁ تم الحفظ','⏳ Enregistrement…':'⏳ جارٍ الحفظ…','⚠ Non enregistré':'⚠ غير محفوظ',
-'✔ Appel':'✔ الحضور','🕘 Historique':'🕘 السجل','📊 Stats':'📊 إحصاءات','👥 Classes':'👥 الأقسام','⬇ Export':'⬇ تصدير',
-'Classe':'القسم','Date':'التاريخ','Séance / matière':'الحصة / المادة','✔ Tous présents':'✔ الجميع حاضرون','Présent':'حاضر','Absent':'غائب','Retard':'متأخر','Justifié':'مبرَّر','✔ Présent':'✔ حاضر','✔ Absent':'✔ غائب','✔ Retard':'✔ متأخر','✔ Justifié':'✔ مبرَّر','Modifier':'تعديل','Supprimer':'حذف',
+'Enregistré':'تم الحفظ','Enregistrement…':'جارٍ الحفظ…','Non enregistré':'غير محفوظ',
+'Appel':'الحضور','Historique':'السجل','Stats':'إحصاءات','Classes':'الأقسام','Export':'تصدير',
+'Classe':'القسم','Date':'التاريخ','Séance / matière':'الحصة / المادة','Tous présents':'الجميع حاضرون','Présent':'حاضر','Absent':'غائب','Retard':'متأخر','Justifié':'مبرَّر','Présent':'حاضر','Absent':'غائب','Retard':'متأخر','Justifié':'مبرَّر','Modifier':'تعديل','Supprimer':'حذف',
 'ex. Maths 8h':'مثال: رياضيات 8 صباحًا','Motif (maladie, transport…)':'السبب (مرض، نقل…)','Nom de la nouvelle classe':'اسم القسم الجديد','Nom':'اللقب','Prénom':'الاسم',
 'Commence par créer une classe dans l’onglet':'ابدأ بإنشاء قسم في تبويب','Classes':'الأقسام','Aucun appel enregistré pour cette classe.':'لا يوجد أي تسجيل حضور لهذا القسم.',
 'Du':'من','Au':'إلى','Alerte à partir de … absences non justifiées':'تنبيه ابتداءً من … غيابات غير مبررة','· taux de présence de la classe :':'· نسبة حضور القسم:',
@@ -165,9 +218,39 @@ function applyLang(root){
  a.forEach(n=>{const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});
  root.querySelectorAll('[placeholder]').forEach(e=>e.setAttribute('placeholder',tr(e.getAttribute('placeholder'))));
 }
-const langSel=()=>`<select id="lg" aria-label="Langue" style="width:auto;min-height:40px;flex:0 0 auto"><option value="fr"${lang=='fr'?' selected':''}>Français</option><option value="en"${lang=='en'?' selected':''}>English</option><option value="ar"${lang=='ar'?' selected':''}>العربية</option></select>`;
+const langSel=()=>`<select id="lg" aria-label="Langue" ><option value="fr"${lang=='fr'?' selected':''}>Français</option><option value="en"${lang=='en'?' selected':''}>English</option><option value="ar"${lang=='ar'?' selected':''}>العربية</option></select>`;
+const hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const THEMES={light:['Clair','#f3f4f6'],dark:['Sombre','#121315'],custom:['Personnalisé']};
+const DEF={page:'#eef5ef',acc:'#2f7d5b'};
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){}return''};
+const isHex=v=>/^#[0-9a-f]{6}$/i.test(v);
+let colors=(()=>{try{const o=JSON.parse(store('presences_colors'));if(isHex(o.page)&&isHex(o.acc))return o}catch(e){}return{...DEF}})();
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hex=a=>'#'+a.map(x=>Math.round(x).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{const y=rgb(b);return hex(rgb(a).map((x,i)=>x+(y[i]-x)*t))};
+const lum=h=>{const a=rgb(h).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+/* ajuste une couleur choisie pour que le texte reste toujours lisible */
+function until(c,to,ok){for(let i=0;i<=20;i++){const v=mix(c,to,i/20);if(ok(v))return v}return to}
+function palette(){
+ const dark=lum(colors.page)<.18;
+ const page=dark?until(colors.page,'#000000',v=>lum(v)<=.03):until(colors.page,'#ffffff',v=>lum(v)>=.72);
+ const card=mix(page,'#ffffff',dark?.06:.75),acc=colors.acc,onacc=ratio(acc,'#ffffff')>=ratio(acc,'#000000')?'#ffffff':'#000000';
+ return{dark,vars:{'--page':page,'--card':card,'--bg':card,'--line':mix(page,dark?'#ffffff':'#000000',.16),'--acc':acc,'--onacc':onacc,'--link':until(colors.acc,dark?'#ffffff':'#000000',v=>ratio(v,card)>=4.5)}};
+}
+let theme=(()=>{const v=store('presences_theme');return hasOwn(THEMES,v)?v:'light'})();
+function applyTheme(){
+ const h=document.documentElement,p=theme=='custom'?palette():null;
+ ['--page','--card','--bg','--line','--acc','--onacc','--link'].forEach(k=>p?h.style.setProperty(k,p.vars[k]):h.style.removeProperty(k));
+ h.dataset.theme=p?(p.dark?'dark':'light'):theme;
+ let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=p?p.vars['--page']:THEMES[theme][1];
+}
+const colorUI=()=>`<details id="cp" class="card" ${theme=='custom'?'':'hidden'}><summary>Mes couleurs</summary><div class="row"><label>Couleur du fond<input type="color" id="c-page" value="${colors.page}"></label><label>Couleur des boutons<input type="color" id="c-acc" value="${colors.acc}"></label></div><button type="button" id="c-reset" style="width:100%">Remettre les couleurs de départ</button></details>`;
+document.addEventListener('input',e=>{const i=e.target.id;if(i!='c-page'&&i!='c-acc')return;colors[i.slice(2)]=e.target.value;store('presences_colors',JSON.stringify(colors));applyTheme()});
+document.addEventListener('click',e=>{if(e.target.id!='c-reset')return;colors={...DEF};store('presences_colors',JSON.stringify(colors));$('#c-page').value=colors.page;$('#c-acc').value=colors.acc;applyTheme()});
+const themeSel=()=>`<select id="th" aria-label="Thème" >${Object.keys(THEMES).map(k=>`<option value="${k}"${theme==k?' selected':''}>${THEMES[k][0]}</option>`).join('')}</select>`;
+applyTheme();
 function setLang(v){lang=v;try{localStorage.setItem('presences_lang',v)}catch(e){}
- lastEm=($('#em')||{}).value||lastEm;document.documentElement.lang=v;document.documentElement.dir=v=='ar'?'rtl':'ltr';document.title=v=='fr'?'Appel – Présences':tr('Appel · Présences');(user&&ready?keep:render)()}
+ lastEm=($('#em')||{}).value||lastEm;document.documentElement.lang=v;document.documentElement.dir=v=='ar'?'rtl':'ltr';document.title=v=='fr'?'Karnet':tr('Karnet');(user&&ready?keep:render)()}
 document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';
 const _al=window.alert.bind(window),_cf=window.confirm.bind(window),_pr=window.prompt.bind(window);
 window.alert=m=>_al(tr(m));window.confirm=m=>_cf(tr(m));window.prompt=(m,v)=>_pr(tr(m),v);
@@ -178,7 +261,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const fd=d=>d.split('-').reverse().join('/');
 const LAB={P:'Présent',A:'Absent',R:'Retard',J:'Justifié'};
-const TABS={appel:'✔ Appel',hist:'🕘 Historique',stats:'📊 Stats',classes:'👥 Classes',exp:'⬇ Export'};
+const TABS={appel:'Appel',hist:'Historique',stats:'Stats',notes:'Notes',classes:'Classes',exp:'Export'};
 const unl=new Set();let tab='appel',cur={cls:'',date:today(),ses:''},sc='',from='',to='';
 const cl=id=>D.classes.find(c=>c.id==id);
 const sorted=c=>[...c.students].sort((a,b)=>(a.n+' '+a.p).localeCompare(b.n+' '+b.p,'fr'));
@@ -197,9 +280,9 @@ function vAppel(){
  return `<div class="card"><label>Classe<select id="ac">${opts(cur.cls)}</select></label>
  <div class="row"><label>Date<input type="date" id="ad" value="${cur.date}"></label><label>Séance / matière<input id="as" list="sl" value="${esc(cur.ses)}" placeholder="ex. Maths 8h"></label></div>
  <datalist id="sl">${D.sessions.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
- <button class="big" id="allp">✔ Tous présents</button>
+ <button class="big" id="allp">Tous présents</button>
  <p class="sum">${n.P} présents · ${n.A} absents · ${n.R} retards · ${n.J} justifiés${n['']?` · <b>${n['']} non saisis</b>`:''}</p></div>`
- +sorted(c).map(s=>{const x=st[s.id]||{};return `<div class="st"><b>${esc(s.n)} ${esc(s.p)}</b>${x.s&&!unl.has(s.id)?`<div class="done" style="--c:var(--${x.s})"><span>✔ ${LAB[x.s]}</span><button data-mod="${s.id}">Modifier</button></div>`:`<div class="b">${Object.keys(LAB).map(k=>`<button data-sid="${s.id}" data-s="${k}" style="--c:var(--${k})" class="${x.s==k?'on':''}">${LAB[k]}</button>`).join('')}</div>`}${x.s&&x.s!='P'?`<input class="cm" data-sid="${s.id}" placeholder="Motif (maladie, transport…)" value="${esc(x.c)}">`:''}</div>`}).join('');
+ +sorted(c).map(s=>{const x=st[s.id]||{};return `<div class="st"><b>${esc(s.n)} ${esc(s.p)}</b>${x.s&&!unl.has(s.id)?`<div class="done" style="--c:var(--${x.s})"><span>${LAB[x.s]}</span><button data-mod="${s.id}">Modifier</button></div>`:`<div class="b">${Object.keys(LAB).map(k=>`<button data-sid="${s.id}" data-s="${k}" style="--c:var(--${k})" class="${x.s==k?'on':''}">${LAB[k]}</button>`).join('')}</div>`}${x.s&&x.s!='P'?`<input class="cm" data-sid="${s.id}" placeholder="Motif (maladie, transport…)" value="${esc(x.c)}">`:''}</div>`}).join('');
 }
 function vHist(){
  if(!D.classes.length)return none;
@@ -219,24 +302,266 @@ function vStats(){
  <p class="mut">Taux = (présents + retards) ÷ séances saisies. En rouge : ${D.seuil} absence(s) non justifiée(s) ou plus.</p></div>`;
 }
 function vClasses(){
- let h=`<div class="card"><div class="row"><input id="nc" placeholder="Nom de la nouvelle classe"><button id="addc" class="big" style="margin:0">Créer</button></div></div>`;
+ let h=`<div class="card"><div class="row"><input id="nc" placeholder="Nom de la nouvelle classe">${levelSel('nl','')}</div><button id="addc" class="big">Créer</button></div>`;
  if(!D.classes.length)return h;
  if(!cl(sc))sc=D.classes[0].id;
  const c=cl(sc);
- return h+`<div class="card"><label>Classe<select id="sc">${opts(sc)}</select></label><div class="row"><button id="renc">Renommer</button><button id="delc" class="dng">Supprimer la classe</button></div></div>
+ return h+`<div class="card"><label>Classe<select id="sc">${opts(sc)}</select></label>${levelOf(c)?`<p class="mut">${LEVELS[levelOf(c)].nom}</p>`:''}<div class="row"><button id="renc">Renommer</button><button id="delc" class="dng">Supprimer la classe</button></div></div>
  <div class="card"><b>Ajouter un élève</b><div class="row"><input id="sn" placeholder="Nom"><input id="sp" placeholder="Prénom"></div><button id="adds" class="big">Ajouter</button></div>
  <div class="card"><b>Importer une liste</b><p class="mut">Colle une liste (un élève par ligne : Nom Prénom), par exemple copiée depuis Excel, ou choisis un fichier CSV.</p><textarea id="imp" rows="4"></textarea><div class="row"><button id="doimp" class="big">Importer</button><label class="btn">Fichier CSV<input type="file" id="fi" accept=".csv,.txt" hidden></label></div></div>
- <div class="card"><b>${c.students.length} élève(s)</b>${sorted(c).map(s=>`<div class="li"><span>${esc(s.n)} ${esc(s.p)}</span><span><button data-ed="${s.id}">Modifier</button><button class="dng" data-rm="${s.id}">✕</button></span></div>`).join('')}</div>`;
+ <div class="card"><b>${c.students.length} élève(s)</b>${sorted(c).map(s=>`<div class="li"><span>${esc(s.n)} ${esc(s.p)}</span><span><button data-ed="${s.id}">Modifier</button><button class="dng" data-rm="${s.id}">Retirer</button></span></div>`).join('')}</div>`;
 }
 function vExp(){
  if(!D.classes.length)return `${none}<div class="card"><b>Restaurer une sauvegarde</b><label class="btn" style="display:block;text-align:center;padding:12px">Choisir un fichier<input type="file" id="rs" accept=".json" hidden></label></div>`;
  if(!cl(sc))sc=D.classes[0].id;
  return filt()+`<div class="card"><b>Exporter la liste</b><p class="mut">Laisse les dates vides pour tout exporter. Le CSV s’ouvre dans Excel ; pour le PDF, choisis « Enregistrer au format PDF » dans la fenêtre d’impression.</p>
  <button class="big" id="csv">Télécharger en Excel / CSV</button><button class="big" id="pdf">Créer le PDF (tableau de présence)</button></div>
- <div class="card"><b>Mon compte</b><p class="mut">${esc(user.email)}</p><button id="lk2" style="width:100%">Se déconnecter</button></div>
  <div class="card"><b>Sauvegarde de toutes tes données</b><p class="mut">Tes données sont déjà enregistrées en ligne : cette copie est un plus de précaution. Ce fichier n’est pas protégé : garde-le en lieu sûr.</p>
  <div class="row"><button id="bk">Sauvegarder</button><label class="btn">Restaurer<input type="file" id="rs" accept=".json" hidden></label></div></div>`;
 }
+/* ===== NOTES ===== */
+const LEVELS={elem:{nom:'Élémentaire',per:['Trimestre 1','Trimestre 2','Trimestre 3'],types:['devoir','controle','composition']},sec:{nom:'Collège / Lycée',per:['Semestre 1','Semestre 2'],types:['devoir','composition']}};
+const TYPES={devoir:'Devoir',controle:'Contrôle',composition:'Composition'};
+/* niveau de la classe ; pour une classe ancienne, déduit de ses notes si c'est sans ambiguïté */
+function levelOf(c){if(LEVELS[c.niveau])return c.niveau;const f=new Set(evals().filter(e=>e.cls==c.id).map(e=>e.per.startsWith('Trim')?'elem':'sec'));return f.size==1?[...f][0]:''}
+function typeOf(e){const t=e.type||(/compo|examen/i.test(e.titre)?'composition':/contr/i.test(e.titre)?'controle':'devoir'),c=cl(e.cls);return t=='controle'&&c&&levelOf(c)=='sec'?'devoir':t}
+function nextTitle(type,mat,skip){
+ const L=evals().filter(x=>x!==skip&&x.cls==sc&&x.per==nper&&low(x.mat)==low(mat)&&typeOf(x)==type);
+ if(type=='composition')return L.length?null:'Composition';
+ let n=1;while(L.some(x=>low(x.titre)==low(TYPES[type]+' '+n)))n++;return TYPES[type]+' '+n;
+}
+const levelSel=(id,v,dis)=>`<select id="${id}" aria-label="Niveau" ${dis?'disabled':''}><option value="">Niveau…</option>${Object.keys(LEVELS).map(k=>`<option value="${k}" ${k==v?'selected':''}>${LEVELS[k].nom}</option>`).join('')}</select>`;
+let ntype='devoir',nper='Semestre 1',nmat='',nev='',nsub='saisie',nform=null,nimp=null,ntxt='';
+const evals=()=>Array.isArray(D.evals)?D.evals:(D.evals=[]);
+const low=s=>String(s||'').trim().toLocaleLowerCase('fr');
+const num=v=>String(Math.round(v*100)/100).replace('.',',');
+const cmpEv=(a,b)=>(Object.keys(TYPES).indexOf(typeOf(a))+a.date+a.titre).localeCompare(Object.keys(TYPES).indexOf(typeOf(b))+b.date+b.titre,'fr',{numeric:true});
+const evalsOf=()=>evals().filter(e=>e.cls==sc&&e.per==nper&&low(e.mat)==low(nmat)).sort(cmpEv);
+const matsOf=()=>[...new Map(evals().filter(e=>e.cls==sc&&e.per==nper).map(e=>[low(e.mat),e.mat])).values()].sort((a,b)=>a.localeCompare(b,'fr'));
+const curEv=()=>evals().find(e=>e.id==nev);
+/* « 12,5 » -> 12.5 ; « abs » -> 'ABS' ; vide -> '' ; invalide -> null */
+function readNote(v,max){
+ v=String(v).trim();if(!v)return'';
+ if(/^(abs|absente?|غائب)$/i.test(v))return'ABS';
+ const m=v.match(/^(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+(?:[.,]\d+)?))?$/);if(!m)return null;
+ if(m[2]&&+m[2].replace(',','.')!=max)return null;
+ const x=+m[1].replace(',','.');return x>=0&&x<=max?Math.round(x*100)/100:null;
+}
+const showNote=x=>x==null||x===''?'':x=='ABS'?'ABS':num(x);
+function releve(){
+ const c=cl(sc),E=evalsOf();
+ const rows=sorted(c).map(s=>{let t=0,k=0;E.forEach(e=>{const x=e.notes[s.id];if(typeof x=='number'){t+=x/e.max*20*e.coef;k+=e.coef}});return{s,moy:k?Math.round(t/k*100)/100:null,rang:null}});
+ const m=rows.filter(o=>o.moy!=null).map(o=>o.moy);
+ rows.forEach(o=>{if(o.moy!=null)o.rang=1+m.filter(x=>x>o.moy).length});
+ return{c,E,rows,moy:m.length?m.reduce((a,b)=>a+b,0)/m.length:null,min:m.length?Math.min(...m):null,max:m.length?Math.max(...m):null,ok:m.filter(x=>x>=10).length,n:m.length};
+}
+const count=e=>cl(e.cls).students.filter(s=>e.notes[s.id]!=null).length;
+const countTxt=e=>count(e)+' / '+cl(e.cls).students.length+' notes saisies';
+
+function vForm(){
+ const e=nform.id?evals().find(x=>x.id==nform.id):null,v=e||{mat:nmat,date:today(),max:20,coef:1},t=e?typeOf(e):ntype;
+ return `<div class="card"><b><span>${e?'Modifier l’évaluation':'Nouvelle évaluation'}</span> : <span>${TYPES[t]}</span></b><p class="mut">${esc(cl(sc).name)} · <span>${nper}</span></p>
+ <label>Matière<input id="n-mat" list="n-ml" value="${esc(v.mat)}" placeholder="ex. Mathématiques"></label><datalist id="n-ml">${[...new Set(evals().map(x=>x.mat))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+ <label>Date<input type="date" id="n-date" value="${v.date}"></label>
+ <div class="row"><label>Note sur<input type="number" id="n-max" min="1" value="${v.max}"></label><label>Coefficient<input type="number" id="n-coef" min="0.5" step="0.5" value="${v.coef}"></label></div>
+ <div class="row"><button id="n-ok" class="big">Enregistrer</button><button id="n-cancel" style="margin:8px 0">Annuler</button></div></div>`;
+}
+function vSaisie(E){
+ if(!E.length)return `<div class="card"><p>Aucune note de ce type. Utilise le bouton « Ajouter une note ».</p></div>`;
+ const e=curEv(),c=cl(sc);
+ return `<div class="card"><b>${esc(e.titre)}</b><br><span class="mut">${fd(e.date)} · Note sur ${e.max} · Coefficient ${num(e.coef)}</span><p class="sum" id="n-count">${countTxt(e)}</p>
+ <div class="row"><button id="n-edit">Modifier</button><button id="n-del" class="dng">Supprimer</button></div></div>
+ <div class="card">${c.students.length?`<p class="mut">Écris la note ou ABS. L’enregistrement est automatique.</p>`+sorted(c).map(s=>`<div class="li"><span>${esc(s.n)} ${esc(s.p)}</span><span class="nbox"><input class="nin" data-nsid="${s.id}" inputmode="decimal" autocomplete="off" aria-label="${esc(s.n+' '+s.p)}" value="${showNote(e.notes[s.id])}"><button data-nabs="${s.id}">ABS</button></span></div>`).join(''):'<p>Ajoute d’abord des élèves dans l’onglet <b>Classes</b>.</p>'}</div>`;
+}
+function vReleve(E){
+ if(!E.length)return `<div class="card"><p>Aucune note pour cette sélection.</p></div>`;
+ const r=releve(),f=v=>v==null?'—':num(v);
+ return `<div class="card">Moyenne de la classe : <b>${f(r.moy)}</b><br><span class="mut">Plus forte : ${f(r.max)} · Plus faible : ${f(r.min)}</span><br><span class="mut">${r.ok} / ${r.n} avec la moyenne</span></div>
+ <div class="card" style="overflow:auto">${nTable(r)}<p class="mut">Moyenne sur 20, pondérée par les coefficients. Les ABS et les notes vides ne comptent pas.</p></div>
+ <div class="card"><b>Exporter les notes</b><button class="big" id="n-pdf">Créer le PDF des notes</button><button class="big" id="n-csv">Télécharger en Excel / CSV</button></div>`;
+}
+const nTable=r=>`<table><tr><th>Élève${r.E.map(e=>`<th><span>${esc(e.titre)}</span><br><small>/${e.max} · ×${num(e.coef)}</small>`).join('')}<th>Moy. /20<th>Rang</tr>${r.rows.map(o=>`<tr class="${o.moy!=null&&o.moy<10?'al':''}"><td>${esc(o.s.n)} ${esc(o.s.p)}${r.E.map(e=>`<td>${showNote(e.notes[o.s.id])||'—'}`).join('')}<td><b>${o.moy==null?'—':num(o.moy)}</b><td>${o.rang||'—'}</tr>`).join('')}</table>`;
+function vImport(E){
+ if(!E.length)return `<div class="card"><p>Crée d’abord l’évaluation qui recevra les notes.</p></div>`;
+ const e=curEv(),c=cl(sc);
+ let h=`<div class="card"><b>Importer des notes</b><p class="mut">Choisis un fichier PDF, Excel (.xlsx) ou CSV, ou colle une liste (un élève par ligne : Nom Prénom Note). Rien n’est enregistré avant ta confirmation.</p>
+ <label class="btn nfile">Choisir un fichier<input type="file" id="n-file" accept=".pdf,.xlsx,.csv,.txt" hidden></label><textarea id="n-text" rows="4">${esc(ntxt)}</textarea><button class="big" id="n-read">Vérifier les notes</button><button id="n-model" style="width:100%">Télécharger la liste à remplir</button></div>`;
+ if(nimp&&nimp.ev==e.id){
+  h+=`<div class="card"><b>Vérification</b><p class="mut">${Object.keys(nimp.found).length} élève(s) reconnu(s)</p>${sorted(c).filter(s=>nimp.found[s.id]!==undefined).map(s=>{const v=nimp.found[s.id],old=e.notes[s.id];return `<div class="li"><span>${esc(s.n)} ${esc(s.p)}${v===''?'<br><small class="dng">Note à compléter</small>':old!=null&&old!==v?`<br><small style="color:var(--R)">Note déjà saisie : ${showNote(old)}</small>`:''}</span><span class="nbox"><input class="npv" data-npv="${s.id}" inputmode="decimal" aria-label="${esc(s.n+' '+s.p)}" value="${showNote(v)}"></span></div>`}).join('')}
+  ${nimp.bad.length?`<p class="dng">Lignes non reconnues (rien ne sera importé pour elles) :</p><p class="mut">${nimp.bad.map(esc).join('<br>')}</p>`:''}
+  <label class="nchk"><input type="checkbox" id="n-over"> Remplacer les notes déjà saisies</label>
+  <div class="row"><button class="big" id="n-apply">Confirmer l’import</button><button id="n-drop" style="margin:8px 0">Annuler</button></div></div>`;
+ }
+ return h;
+}
+function vNotes(){
+ if(!D.classes.length)return none;
+ if(!cl(sc))sc=D.classes[0].id;
+ const lv=levelOf(cl(sc)),head=`<label>Classe<select id="sc">${opts(sc)}</select></label>`;
+ if(!lv)return `<div class="card">${head}<label>Niveau de cette classe${levelSel('n-level','')}</label><p class="mut">Choisis le niveau pour saisir les notes.</p></div>`;
+ const L=LEVELS[lv];
+ if(!L.per.includes(nper))nper=L.per[0];
+ if(!L.types.includes(ntype))ntype=L.types[0];
+ const M=matsOf();if(!M.some(m=>low(m)==low(nmat)))nmat=M[0]||'';
+ const all=evalsOf(),E=all.filter(e=>typeOf(e)==ntype);if(!E.some(e=>e.id==nev))nev=E.length?E[E.length-1].id:'';
+ if(nform)return vForm();
+ let h=`<div class="card">${head}<div class="row"><label>Période<select id="n-per">${L.per.map(p=>`<option value="${p}" ${p==nper?'selected':''}>${p}</option>`).join('')}</select></label><label>Matière<select id="n-fm" ${M.length?'':'disabled'}>${M.length?M.map(m=>`<option value="${esc(m)}" ${m==nmat?'selected':''}>${esc(m)}</option>`).join(''):'<option value="">—</option>'}</select></label></div></div>`;
+ h+=`<div class="seg seg3">${[['saisie','Saisie'],['releve','Relevé'],['import','Importer']].map(([k,t])=>`<button data-nv="${k}" class="${nsub==k?'on':''}">${t}</button>`).join('')}</div>`;
+ if(nsub=='releve')return h+vReleve(all);
+ h+=`<div class="card"><div class="types">${L.types.map(k=>`<button data-nt="${k}" class="${k==ntype?'on':''}">${TYPES[k]}</button>`).join('')}</div>${E.length>1?`<label>Choisir<select id="n-ev">${E.map(e=>`<option value="${e.id}" ${e.id==nev?'selected':''}>${esc(e.titre)} (${fd(e.date)})</option>`).join('')}</select></label>`:''}${ntype=='composition'&&E.length?'':'<button class="big" id="n-new">Ajouter une note</button>'}</div>`;
+ return h+(nsub=='saisie'?vSaisie:vImport)(E);
+}
+function saveEval(){
+ const mat=$('#n-mat').value.trim().replace(/\s+/g,' '),type=nform.id?typeOf(evals().find(x=>x.id==nform.id)):ntype,date=$('#n-date').value||today(),max=+$('#n-max').value,coef=+$('#n-coef').value;
+ if(!mat)return toast('Écris la matière.');
+ if(!(max>0)||!(coef>0))return toast('La note maximale et le coefficient doivent être supérieurs à 0.');
+ const old=nform.id?evals().find(x=>x.id==nform.id):null;
+ const keepT=old&&typeOf(old)==type&&low(old.mat)==low(mat),titre=keepT?old.titre:nextTitle(type,mat,old);
+ if(!titre)return toast('La composition existe déjà pour cette matière et cette période.');
+ if(old&&Object.values(old.notes).some(x=>typeof x=='number'&&x>max))return toast('Des notes dépassent ce maximum. Corrige-les d’abord.');
+ /* même matière écrite autrement (majuscules) : on garde l'écriture existante */
+ const same=evals().find(x=>x!==old&&x.cls==sc&&low(x.mat)==low(mat)),e=old||{id:uid(),cls:sc,per:nper,notes:{}};
+ Object.assign(e,{mat:same?same.mat:mat,type,titre,date,max,coef});
+ if(!old){evals().push(e);nsub='saisie'}
+ nmat=e.mat;ntype=type;nev=e.id;nform=null;nimp=null;save();keep();toast('Évaluation enregistrée.',2500,1);
+}
+function setNote(e,sid,x){if(x==='')delete e.notes[sid];else e.notes[sid]=x;save();const k=$('#n-count');if(k)k.textContent=tr(countTxt(e))}
+
+/* --- Import --- */
+const words=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+function analyse(text,e){
+ const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean),found={},bad=[],seen={};
+ const sep=/[;\t]/.test(text)?/[;\t]/:lines.some(l=>/\p{L}"?\s*,/u.test(l))?/,/:null;
+ const cells=l=>l.split(sep).map(x=>x.trim().replace(/^"|"$/g,'').trim());
+ const names=cl(e.cls).students.map(s=>({s,w:words(s.n+' '+s.p)}));
+ let col=-1;
+ lines.forEach(line=>{
+  const C=sep&&sep.test(line)?cells(line):line.split(/\s+/),W=words(line);
+  const hit=names.filter(o=>{const r=[...W];return o.w.length&&o.w.every(w=>{const i=r.indexOf(w);if(i<0)return false;r.splice(i,1);return true})});
+  if(!hit.length){
+   if(sep&&col<0&&C.some(x=>/^(nom|name|élève|eleve|student)/i.test(x))){
+    col=C.findIndex(x=>low(x)==low(e.titre));if(col<0)col=C.findIndex(x=>/^(note|notes|mark|score)\b/i.test(x));
+   }else if(!/^(nom|élève|eleve)\b/i.test(line))bad.push(line);
+   return;
+  }
+  const best=Math.max(...hit.map(o=>o.w.length)),top=hit.filter(o=>o.w.length==best);
+  if(top.length>1){bad.push(line);return}
+  const s=top[0].s;let v='';
+  if(col>=0)v=readNote(C[col]||'',e.max);
+  else{
+   /* on cherche la note après le nom */
+   const left=[...top[0].w];let last=-1;
+   C.forEach((x,i)=>words(x).forEach(w=>{const j=left.indexOf(w);if(j>=0){left.splice(j,1);last=i}}));
+   const after=C.slice(last+1).join(' ').replace(/\s*\/\s*/g,'/').split(/\s+/).filter(x=>/^(\d+([.,]\d+)?(\/\d+([.,]\d+)?)?|abs|absente?|غائب)$/i.test(x));
+   if(after.length==1)v=readNote(after[0],e.max);
+  }
+  if(v===null)v='';
+  if(seen[s.id]&&found[s.id]!==v)v='';
+  seen[s.id]=1;found[s.id]=v;
+ });
+ return{ev:e.id,found,bad};
+}
+const LIBS={};
+const lib=u=>LIBS[u]||(LIBS[u]=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete LIBS[u];s.remove();ko(new Error('lib'))};document.head.appendChild(s)}));
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+async function pdfText(buf){
+ await lib(PDFJS+'pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';
+ const doc=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise,out=[];
+ for(let p=1;p<=doc.numPages;p++){
+  const items=(await(await doc.getPage(p)).getTextContent()).items.filter(i=>i.str.trim()),L=[];
+  items.forEach(i=>{const y=i.transform[5];let l=L.find(l=>Math.abs(l.y-y)<4);if(!l)L.push(l={y,a:[]});l.a.push(i)});
+  L.sort((a,b)=>b.y-a.y).forEach(l=>out.push(l.a.sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(' ')));
+ }
+ return out.join('\n');
+}
+async function xlsxText(buf){
+ await lib('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');
+ const wb=new ExcelJS.Workbook();await wb.xlsx.load(buf);const out=[];
+ wb.worksheets[0].eachRow(r=>{const a=[];for(let i=1;i<=r.cellCount;i++)a.push(r.getCell(i).text.replace(/[;\t\r\n]+/g,' '));out.push(a.join(';'))});
+ return out.join('\n');
+}
+async function importFile(f){
+ const e=curEv();if(!e)return;
+ const done=t=>{if(!curEv()||curEv().id!=e.id)return;ntxt=t;check()};
+ try{
+  if(/\.pdf$/i.test(f.name)){toast('Lecture du fichier…',2000,1);const t=await pdfText(await f.arrayBuffer());if(!t.trim())return toast('Ce PDF ne contient pas de texte (document scanné). Utilise Excel, CSV ou la saisie.',7000);done(t)}
+  else if(/\.xlsx$/i.test(f.name)){toast('Lecture du fichier…',2000,1);done(await xlsxText(await f.arrayBuffer()))}
+  else readFile(f,x=>{if(x.includes('�'))readFile(f,done,'windows-1252');else done(x)});
+ }catch(err){toast('Lecture impossible. Vérifie le fichier et ta connexion internet.',6000)}
+}
+function check(){
+ const e=curEv(),r=analyse(ntxt,e);
+ nimp=Object.keys(r.found).length?r:null;keep();
+ if(!nimp)toast('Aucun élève de cette classe n’a été reconnu.',5000);
+}
+function applyImport(){
+ const e=curEv();if(!e||!nimp||nimp.ev!=e.id)return;
+ const over=$('#n-over').checked,list=[];
+ for(const i of document.querySelectorAll('.npv')){const x=readNote(i.value,e.max);if(x===null){i.focus();return toast('Note invalide. Écris un nombre entre 0 et le maximum, ou ABS.')}if(x!=='')list.push([i.dataset.npv,x])}
+ let n=0;list.forEach(([id,x])=>{if(cl(sc).students.some(s=>s.id==id)&&(e.notes[id]==null||over)){e.notes[id]=x;n++}});
+ if(n)save();nimp=null;ntxt='';nsub='saisie';keep();toast(n+' note(s) importée(s).',4000,1);
+}
+/* --- Export --- */
+function csvFile(L,name){dl(new Blob(['﻿'+L.map(l=>l.map(v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),name.replace(/[\\/:*?"<>|]+/g,'-'))}
+
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b||!user)return;const d=b.dataset,i=b.id;
+ if(d.nv){nsub=d.nv;keep();return}
+ if(d.nt){ntype=d.nt;nev='';nimp=null;ntxt='';keep();return}
+ if(d.nabs){const e=curEv(),f=b.previousElementSibling;f.value='ABS';f.classList.remove('bad');setNote(e,d.nabs,'ABS');return}
+ if(i=='n-new'){nform={};keep();return}
+ if(i=='n-edit'){nform={id:nev};keep();return}
+ if(i=='n-cancel'){nform=null;keep();return}
+ if(i=='n-ok'){saveEval();return}
+ if(i=='n-del'){if(confirm('Supprimer cette évaluation et toutes ses notes ?')){D.evals=evals().filter(e=>e.id!=nev);nev='';nimp=null;save();keep()}return}
+ if(i=='n-read'){ntxt=$('#n-text').value;if(!ntxt.trim())return toast('Colle d’abord une liste ou choisis un fichier.');check();return}
+ if(i=='n-apply'){applyImport();return}
+ if(i=='n-drop'){nimp=null;ntxt='';keep();return}
+ if(i=='n-model'){const e=curEv(),c=cl(sc);csvFile([[tr('Nom'),tr('Prénom'),'Note'],...sorted(c).map(s=>[s.n,s.p,''])],'notes_a_remplir_'+c.name+'_'+e.mat+'_'+e.titre+'.csv');return}
+ if(i=='n-csv'){const r=releve();csvFile([[tr('Classe'),r.c.name],[tr('Matière'),nmat],[tr('Période'),tr(nper)],[],[tr('Nom'),tr('Prénom'),...r.E.map(e=>e.titre),tr('Moy. /20'),tr('Rang')],[tr('Note sur'),'',...r.E.map(e=>e.max)],[tr('Coefficient'),'',...r.E.map(e=>num(e.coef))],...r.rows.map(o=>[o.s.n,o.s.p,...r.E.map(e=>showNote(e.notes[o.s.id])),o.moy==null?'':num(o.moy),o.rang||''])],'notes_'+r.c.name+'_'+nmat+'_'+nper+'.csv');return}
+ if(i=='n-pdf'){const r=releve(),f=v=>v==null?'—':num(v);
+  $('#pr').innerHTML=`<h2><span>Relevé de notes</span> – ${esc(r.c.name)}</h2><p><span>Matière</span> : <b>${esc(nmat)}</b> · <span>${nper}</span></p>${nTable(r)}<p><span>Moyenne de la classe :</span> <b>${f(r.moy)}</b></p><p><span>Plus forte : ${f(r.max)} · Plus faible : ${f(r.min)}</span></p>`;
+  applyLang($('#pr'));print()}
+});
+document.addEventListener('change',ev=>{
+ const t=ev.target,i=t.id;if(!user)return;
+ if(t.classList.contains('nin')){const e=curEv(),x=readNote(t.value,e.max);t.classList.toggle('bad',x===null);if(x===null)return toast('Note invalide. Écris un nombre entre 0 et le maximum, ou ABS.');t.value=showNote(x);setNote(e,t.dataset.nsid,x);return}
+ if(t.classList.contains('npv')){if(nimp)nimp.found[t.dataset.npv]=t.value.trim()===''?'':readNote(t.value,curEv().max)??'';return}
+ if(i=='sc'&&tab=='notes'){nform=null;nimp=null;ntxt='';keep()}
+ else if(i=='n-level'||i=='n-level2'){if(t.value){cl(sc).niveau=t.value;save();keep()}}
+ else if(i=='n-per'){nper=t.value;nform=null;nimp=null;keep()}
+ else if(i=='n-fm'){nmat=t.value;nev='';nform=null;nimp=null;keep()}
+ else if(i=='n-ev'){nev=t.value;nimp=null;keep()}
+ else if(i=='n-text')ntxt=t.value;
+ else if(i=='n-file'&&t.files[0])importFile(t.files[0]);
+});
+document.addEventListener('keydown',ev=>{if(ev.key!='Enter'||!ev.target.classList.contains('nin'))return;ev.preventDefault();const a=[...document.querySelectorAll('.nin')],n=a[a.indexOf(ev.target)+1];n?n.focus():ev.target.blur()});
+
+/* --- Traductions des notes --- */
+[['Notes','Marks','النقاط'],['Nouvelle évaluation','New assessment','تقييم جديد'],['Nouvelle évaluation','New assessment','تقييم جديد'],['Modifier l’évaluation','Edit assessment','تعديل التقييم'],['Matière','Subject','المادة'],['Intitulé','Title','العنوان'],['ex. Mathématiques','e.g. Mathematics','مثال: الرياضيات'],['ex. Devoir 1','e.g. Test 1','مثال: الفرض 1'],['Note sur','Out of','النقطة على'],['Coefficient','Weight','المعامل'],['Annuler','Cancel','إلغاء'],['Période','Term','الفترة'],['Évaluation','Assessment','التقييم'],['Saisie','Entry','الإدخال'],['Relevé','Report','الكشف'],['Semestre 1','Semester 1','السداسي 1'],['Semestre 2','Semester 2','السداسي 2'],['Trimestre 1','Term 1','الفصل 1'],['Trimestre 2','Term 2','الفصل 2'],['Trimestre 3','Term 3','الفصل 3'],
+['Aucune évaluation. Crée la première avec le bouton « Nouvelle évaluation ».','No assessment yet. Create the first one with the “New assessment” button.','لا يوجد تقييم. أنشئ الأول بزر «تقييم جديد».'],['Écris la note ou ABS. L’enregistrement est automatique.','Type the mark or ABS. Saving is automatic.','اكتب النقطة أو ABS. الحفظ تلقائي.'],['Ajoute d’abord des élèves dans l’onglet','First add students in the tab','أضف التلاميذ أولًا في تبويب'],['Aucune note pour cette sélection.','No marks for this selection.','لا توجد نقاط لهذا الاختيار.'],['Moyenne de la classe :','Class average:','معدل القسم:'],['Moyenne sur 20, pondérée par les coefficients. Les ABS et les notes vides ne comptent pas.','Average out of 20, weighted. ABS and empty marks are not counted.','المعدل على 20 حسب المعاملات. لا تُحتسب ABS والخانات الفارغة.'],['Exporter les notes','Export the marks','تصدير النقاط'],['Créer le PDF des notes','Create the marks PDF','إنشاء ملف PDF للنقاط'],['Moy. /20','Avg /20','المعدل /20'],['Rang','Rank','الرتبة'],['Relevé de notes','Mark sheet','كشف النقاط'],
+['Importer des notes','Import marks','استيراد النقاط'],['Choisis un fichier PDF, Excel (.xlsx) ou CSV, ou colle une liste (un élève par ligne : Nom Prénom Note). Rien n’est enregistré avant ta confirmation.','Choose a PDF, Excel (.xlsx) or CSV file, or paste a list (one student per line: Last name First name Mark). Nothing is saved until you confirm.','اختر ملف PDF أو Excel أو CSV، أو الصق قائمة (تلميذ في كل سطر: اللقب الاسم النقطة). لا يُحفظ شيء قبل تأكيدك.'],['Vérifier les notes','Check the marks','مراجعة النقاط'],['Télécharger la liste à remplir','Download the list to fill in','تنزيل القائمة للملء'],['Crée d’abord l’évaluation qui recevra les notes.','First create the assessment that will receive the marks.','أنشئ أولًا التقييم الذي سيستقبل النقاط.'],['Vérification','Review','المراجعة'],['Note à compléter','Mark to fill in','نقطة يجب إكمالها'],['Lignes non reconnues (rien ne sera importé pour elles) :','Unrecognised lines (nothing will be imported for them):','أسطر غير معروفة (لن يُستورد منها شيء):'],['Remplacer les notes déjà saisies','Replace marks already entered','استبدال النقاط المدخلة'],['Confirmer l’import','Confirm import','تأكيد الاستيراد'],
+['Écris la matière et l’intitulé.','Enter the subject and the title.','اكتب المادة والعنوان.'],['La note maximale et le coefficient doivent être supérieurs à 0.','Maximum mark and weight must be above 0.','يجب أن تكون النقطة القصوى والمعامل أكبر من 0.'],['Cette évaluation existe déjà pour cette matière.','This assessment already exists for this subject.','هذا التقييم موجود بالفعل لهذه المادة.'],['Des notes dépassent ce maximum. Corrige-les d’abord.','Some marks exceed this maximum. Fix them first.','بعض النقاط تتجاوز هذا الحد. صححها أولًا.'],['Évaluation enregistrée.','Assessment saved.','تم حفظ التقييم.'],['Note invalide. Écris un nombre entre 0 et le maximum, ou ABS.','Invalid mark. Enter a number between 0 and the maximum, or ABS.','نقطة غير صالحة. اكتب عددًا بين 0 والحد الأقصى أو ABS.'],['Supprimer cette évaluation et toutes ses notes ?','Delete this assessment and all its marks?','حذف هذا التقييم وكل نقاطه؟'],['Colle d’abord une liste ou choisis un fichier.','First paste a list or choose a file.','الصق قائمة أو اختر ملفًا أولًا.'],['Lecture du fichier…','Reading the file…','جارٍ قراءة الملف…'],['Ce PDF ne contient pas de texte (document scanné). Utilise Excel, CSV ou la saisie.','This PDF has no text (scanned document). Use Excel, CSV or manual entry.','ملف PDF هذا لا يحتوي على نص (ممسوح ضوئيًا). استعمل Excel أو CSV أو الإدخال اليدوي.'],['Lecture impossible. Vérifie le fichier et ta connexion internet.','Cannot read it. Check the file and your connection.','تعذرت القراءة. تحقق من الملف والاتصال.'],['Aucun élève de cette classe n’a été reconnu.','No student of this class was recognised.','لم يتم التعرف على أي تلميذ من هذا القسم.']
+].forEach(([f,a,b])=>{DICT.en[f]=a;DICT.ar[f]=b});
+Object.assign(DICT.en,{'Bleu':'Blue','Clair':'Light','Sombre':'Dark'});
+Object.assign(DICT.ar,{'Bleu':'أزرق','Clair':'فاتح','Sombre':'داكن'});
+[['Niveau','Level','المستوى'],['Niveau…','Level…','المستوى…'],['Élémentaire','Primary school','الابتدائي'],['Collège / Lycée','Middle / High school','الإعدادي / الثانوي'],['Contrôle','Test','المراقبة'],['Devoir','Homework','الفرض'],['Composition','Exam','الاختبار'],['Type de note','Mark type','نوع النقطة'],['Niveau de cette classe','Level of this class','مستوى هذا القسم'],['Choisis le niveau pour saisir les notes.','Choose the level to enter marks.','اختر المستوى لإدخال النقاط.'],['Choisis le niveau de la classe.','Choose the class level.','اختر مستوى القسم.'],['Choisir','Choose','اختيار'],['Ajouter une note','Add a mark','إضافة نقطة'],['Aucune note de ce type. Utilise le bouton « Ajouter une note ».','No mark of this type. Use the “Add a mark” button.','لا توجد نقطة من هذا النوع. استعمل زر «إضافة نقطة».'],['Écris la matière.','Enter the subject.','اكتب المادة.'],['La composition existe déjà pour cette matière et cette période.','The exam already exists for this subject and term.','الاختبار موجود بالفعل لهذه المادة والفترة.']].forEach(([f,a,b])=>{DICT.en[f]=a;DICT.ar[f]=b});
+RULES.push([/^(Devoir|Contrôle) (\d+)$/,{en:(m,t,n)=>DICT.en[t]+' '+n,ar:(m,t,n)=>DICT.ar[t]+' '+n}]);
+DICT.en['Retirer']='Remove';DICT.ar['Retirer']='إزالة';
+[['Personnalisé','Custom','مخصص'],['Mes couleurs','My colours','ألواني'],['Couleur du fond','Background colour','لون الخلفية'],['Couleur des boutons','Button colour','لون الأزرار'],['Remettre les couleurs de départ','Reset colours','استعادة الألوان الأصلية'],['Clair','Light','فاتح'],['Sombre','Dark','داكن']].forEach(([f,a,b])=>{DICT.en[f]=a;DICT.ar[f]=b});
+[['Installer sur le téléphone','Install on your phone','التثبيت على الهاتف'],['Ajoute l’appli à ton écran d’accueil pour l’ouvrir en un geste.','Add the app to your home screen to open it in one tap.','أضف التطبيق إلى الشاشة الرئيسية لفتحه بلمسة.'],['Installer l’appli','Install the app','تثبيت التطبيق'],['Sur iPhone ou iPad : ouvre ce lien dans Safari, appuie sur le bouton Partager, puis sur « Sur l’écran d’accueil ».','On iPhone or iPad: open this link in Safari, tap Share, then “Add to Home Screen”.','على iPhone أو iPad: افتح الرابط في Safari، اضغط على زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».'],['Ouvre le menu de ton navigateur, puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».','Open your browser menu, then choose “Install app” or “Add to Home screen”.','افتح قائمة المتصفح ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».']].forEach(([f,a,b])=>{DICT.en[f]=a;DICT.ar[f]=b});
+[['Paramètres','Settings','الإعدادات'],['Retour','Back','رجوع'],['Apparence','Appearance','المظهر'],['Thème','Theme','السمة'],['Langue','Language','اللغة']].forEach(([f,a,b])=>{DICT.en[f]=a;DICT.ar[f]=b});
+DICT.en['Supprimer la classe, tous ses appels et ses notes ?']='Delete the class, all its roll calls and marks?';
+DICT.ar['Supprimer la classe, tous ses appels et ses notes ?']='حذف القسم وكل تسجيلات حضوره ونقاطه؟';
+RULES.push(
+[/^(\d+) \/ (\d+) notes saisies$/,{en:'$1 / $2 marks entered',ar:'$1 / $2 نقاط مدخلة'}],
+[/^(.*) · Note sur (.*) · Coefficient (.*)$/,{en:'$1 · Out of $2 · Weight $3',ar:'$1 · على $2 · المعامل $3'}],
+[/^Plus forte : (.*) · Plus faible : (.*)$/,{en:'Highest: $1 · Lowest: $2',ar:'الأعلى: $1 · الأدنى: $2'}],
+[/^(\d+) \/ (\d+) avec la moyenne$/,{en:'$1 / $2 passed',ar:'$1 / $2 حصلوا على المعدل'}],
+[/^(\d+) élève\(s\) reconnu\(s\)$/,{en:'$1 student(s) recognised',ar:'تم التعرف على $1 تلميذ'}],
+[/^Note déjà saisie : (.*)$/,{en:'Already entered: $1',ar:'مدخلة سابقًا: $1'}],
+[/^(\d+) note\(s\) importée\(s\)\.$/,{en:'$1 mark(s) imported.',ar:'تم استيراد $1 نقطة.'}]);
+
 const cfgOk=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL)&&SUPABASE_KEY.length>40&&window.supabase;
 const sb=cfgOk?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let user=null,ready=false,booted=false,mode=/type=recovery/.test(location.hash)?'recover':'login',lastEm='',lerr='',dirty=false,busy=false,sst='ok',lastUp=null,idle;
@@ -245,7 +570,7 @@ const ERR={'Invalid login credentials':'Email ou mot de passe incorrect.','Email
 const NET='Connexion au serveur impossible. Vérifie ta connexion internet, ouvre l’appli depuis ton lien Netlify (pas depuis un aperçu ou un fichier reçu) et vérifie que ton projet Supabase n’est pas en pause.';
 const isNet=m=>/NetworkError|Failed to fetch|Load failed|fetch/i.test(m||'');
 const em=e=>ERR[e.message]||(isNet(e.message)?NET:/signups not allowed/i.test(e.message)?'Les inscriptions sont fermées.':/password/i.test(e.message)?'Mot de passe trop faible (8 caractères minimum).':/rate|seconds/i.test(e.message)?'Trop de tentatives, réessaie dans une minute.':'Erreur : '+e.message);
-const ssText=()=>sst=='ok'?'☁ Enregistré':sst=='wait'?'⏳ Enregistrement…':'⚠ Non enregistré';
+const ssText=()=>sst=='ok'?'Enregistré':sst=='wait'?'Enregistrement…':'Non enregistré';
 const showSt=()=>{const e=$('#ss');if(e)e.textContent=tr(ssText())};
 async function flush(){
  if(busy||!dirty||!user)return;busy=true;dirty=false;
@@ -294,31 +619,50 @@ async function newPw(){
  const{error}=await sb.auth.updateUser({password:a});if(error)return toast(em(error));
  mode='login';toast('Mot de passe changé.',4000,1);loadData();
 }
-const FAV="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M14 34l13 13 24-28' fill='none' stroke='#1d4ed8' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/></svg>";
-document.head.insertAdjacentHTML('beforeend','<link rel="icon" href="data:image/svg+xml,'+encodeURIComponent(FAV)+'">');
+document.head.insertAdjacentHTML('beforeend','<link rel="icon" type="image/png" href="karnet-192.png">');
 const pwf=(id,t,ac)=>`<label>${t}<div class="pwrap"><input id="${id}" type="password" autocomplete="${ac}"><button type="button" class="eye" data-eye="${id}">Afficher</button></div></label>`;
-const brand=(t,sub)=>`<div class="langbar">${langSel()}</div><h1>${t}</h1><p class="mut">${sub}</p>`;
-const authUI=()=>`<div class="auth">${brand('Appel · Présences','Ton registre de présence, protégé et disponible sur tous tes appareils.')}
+const brand=(t,sub)=>`<div class="langbar">${langSel()}</div>${t=='Karnet'?'<h1><img class="logo" src="karnet-logo.png" alt="Karnet" width="190" height="190"></h1>':`<h1>${t}</h1>`}<p class="mut">${sub}</p>`;
+const authUI=()=>`<div class="auth">${brand('Karnet','Ton registre de présence, protégé et disponible sur tous tes appareils.')}
 <div class="card"><div class="seg"><button data-at="login" class="${mode=='login'?'on':''}">Connexion</button><button data-at="signup" class="${mode=='signup'?'on':''}">Créer un compte</button></div>
 <label>Adresse email<input id="em" type="email" autocomplete="username" inputmode="email" placeholder="prof@exemple.com" value="${esc(lastEm)}"></label>
 ${pwf('pw','Mot de passe'+(mode=='signup'?' (8 caractères minimum)':''),mode=='signup'?'new-password':'current-password')}
 ${mode=='signup'?pwf('pw2','Répète le mot de passe','new-password'):''}
 <button class="big" id="au-go">${mode=='signup'?'Créer mon compte':'Se connecter'}</button>
 ${mode=='login'?'<button class="link" id="au-forgot">Mot de passe oublié ?</button>':''}</div>
-<p class="mut">🔒 Tes données sont privées : seul ton compte peut les lire.</p></div>`;
+<p class="mut">Tes données sont privées : seul ton compte peut les lire.</p></div>`;
 const recoverUI=()=>`<div class="auth">${brand('Nouveau mot de passe','Choisis un nouveau mot de passe.')}<div class="card">${pwf('np','Nouveau mot de passe','new-password')}${pwf('np2','Répète-le','new-password')}<button class="big" id="rc-go">Enregistrer</button></div></div>`;
-const loadUI=()=>`<div class="auth">${brand('Appel · Présences',lerr?esc(lerr):'Chargement…')}${lerr?'<button class="big" id="au-retry">Réessayer</button><button class="link" id="lk">Se déconnecter</button>':''}</div>`;
-const cfgUI=()=>`<div class="auth">${brand('Appel · Présences',window.supabase?'Configuration à terminer : ouvre le fichier et remplis SUPABASE_URL et SUPABASE_KEY tout en haut.':'Impossible de charger le service en ligne. Vérifie ta connexion internet.')}</div>`;
-const topbar=()=>`<div class="row top"><span id="ss" class="mut">${ssText()}</span>${langSel()}<button id="lk" style="min-height:40px;flex:0 0 auto;margin-inline-start:6px">Déconnexion</button></div>`;
+const loadUI=()=>`<div class="auth">${brand('Karnet',lerr?esc(lerr):'Chargement…')}${lerr?'<button class="big" id="au-retry">Réessayer</button><button class="link" id="lk">Se déconnecter</button>':''}</div>`;
+const cfgUI=()=>`<div class="auth">${brand('Karnet',window.supabase?'Configuration à terminer : ouvre le fichier et remplis SUPABASE_URL et SUPABASE_KEY tout en haut.':'Impossible de charger le service en ligne. Vérifie ta connexion internet.')}</div>`;
+let prevTab='appel';
+const topbar=()=>{if(tab!='param')prevTab=tab;return `<div class="top"><b class="brand">Karnet</b><span id="ss">${ssText()}</span><button id="set" data-t="${tab=='param'?prevTab:'param'}">${tab=='param'?'Retour':'Paramètres'}</button></div>`};
+const vParam=()=>`<div class="card"><b>Apparence</b><label>Thème${themeSel()}</label><label>Langue${langSel()}</label></div>${colorUI()}
+<div class="card"><b>Mon compte</b><p class="mut">${esc(user.email)}</p><button id="lk" style="width:100%">Se déconnecter</button></div>`;
 function render0(){
  if(!sb){$('#nv').innerHTML='';$('#m').innerHTML=cfgUI();return}
  if(!booted||(user&&!ready&&mode!='recover')){$('#nv').innerHTML='';$('#m').innerHTML=loadUI();return}
  if(mode=='recover'){$('#nv').innerHTML='';$('#m').innerHTML=recoverUI();return}
  if(!user){$('#nv').innerHTML='';$('#m').innerHTML=authUI();return}
  $('#nv').innerHTML=Object.keys(TABS).map(t=>`<button data-t="${t}" class="${t==tab?'on':''}">${TABS[t]}</button>`).join('');
- $('#m').innerHTML=topbar()+({appel:vAppel,hist:vHist,stats:vStats,classes:vClasses,exp:vExp})[tab]();
+ $('#m').innerHTML=topbar()+({appel:vAppel,hist:vHist,stats:vStats,notes:vNotes,classes:vClasses,exp:vExp,param:vParam})[tab]();
 }
-function render(){render0();applyLang($('#nv'));applyLang($('#m'))}
+/* ===== Installation sur le téléphone ===== */
+let askInstall=null,helpInstall=false;
+const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+const HELP_IOS='Sur iPhone ou iPad : ouvre ce lien dans Safari, appuie sur le bouton Partager, puis sur « Sur l’écran d’accueil ».';
+const HELP_ALL='Ouvre le menu de ton navigateur, puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».';
+const installUI=()=>`<div class="card" id="inst"><b>Installer sur le téléphone</b><p class="mut">Ajoute l’appli à ton écran d’accueil pour l’ouvrir en un geste.</p><button type="button" id="in-go" style="width:100%">Installer l’appli</button>${helpInstall?`<p>${isIOS?HELP_IOS:HELP_ALL}</p>`:''}</div>`;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e});
+window.addEventListener('appinstalled',()=>{askInstall=null;const c=$('#inst');if(c)c.remove()});
+document.addEventListener('click',async e=>{
+ if(e.target.id!='in-go')return;
+ if(askInstall){const p=askInstall;askInstall=null;p.prompt();await p.userChoice;return}
+ helpInstall=true;const c=$('#inst');c.outerHTML=installUI();applyLang($('#inst'));
+});
+if('serviceWorker' in navigator&&location.protocol!='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+function render(){render0();
+ if(!installed()&&sb&&booted&&mode!='recover'&&user&&ready&&tab=='param'){$('#m').insertAdjacentHTML('beforeend',installUI())}
+ applyLang($('#nv'));applyLang($('#m'))}
 function keep(){const y=scrollY;render();scrollTo(0,y)}
 function parse(t){return t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{let p=l.split(/\t|;|,/).map(x=>x.trim().replace(/^"|"$/g,'')).filter(Boolean);if(p.length==1){const w=p[0].split(/\s+/);p=[w[0],w.slice(1).join(' ')]}return{id:uid(),n:p[0]||'',p:p.slice(1).join(' ')}}).filter((s,i)=>s.n&&!(i==0&&/^nom$/i.test(s.n)))}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
@@ -339,9 +683,9 @@ document.addEventListener('click',e=>{
  if(b.id=='allp'){const r=rec();cl(cur.cls).students.forEach(s=>{const x=r.st[s.id]||(r.st[s.id]={});if(!x.s)x.s='P'});if(cur.ses&&!D.sessions.includes(cur.ses))D.sessions.push(cur.ses);save();keep();return}
  if(d.edr){const r=D.records[d.edr];cur={cls:r.cls,date:r.date,ses:r.ses};unl.clear();tab='appel';render();scrollTo(0,0);return}
  if(d.delr){if(confirm('Supprimer cet appel ?')){delete D.records[d.delr];save();render()}return}
- if(b.id=='addc'){const v=$('#nc').value.trim();if(!v){toast('Écris d’abord le nom de la classe.');$('#nc').focus();return}const c={id:uid(),name:v,students:[]};D.classes.push(c);sc=c.id;save();render();toast('Classe « '+v+' » créée.');return}
+ if(b.id=='addc'){const v=$('#nc').value.trim();if(!v){toast('Écris d’abord le nom de la classe.');$('#nc').focus();return}const nv=$('#nl').value;if(!nv){toast('Choisis le niveau de la classe.');return}const c={id:uid(),name:v,niveau:nv,students:[]};D.classes.push(c);sc=c.id;save();render();toast('Classe « '+v+' » créée.');return}
  if(b.id=='renc'){const v=prompt('Nouveau nom de la classe :',cl(sc).name);if(v&&v.trim()){cl(sc).name=v.trim();save();render()}return}
- if(b.id=='delc'){if(confirm('Supprimer la classe et tous ses appels ?')){D.classes=D.classes.filter(c=>c.id!=sc);Object.keys(D.records).forEach(k=>{if(D.records[k].cls==sc)delete D.records[k]});sc='';save();render()}return}
+ if(b.id=='delc'){if(confirm('Supprimer la classe, tous ses appels et ses notes ?')){D.evals=evals().filter(e=>e.cls!=sc);D.classes=D.classes.filter(c=>c.id!=sc);Object.keys(D.records).forEach(k=>{if(D.records[k].cls==sc)delete D.records[k]});sc='';save();render()}return}
  if(b.id=='adds'){const n=$('#sn').value.trim(),p=$('#sp').value.trim();if(!n){toast('Écris au moins le nom de l’élève.');return}cl(sc).students.push({id:uid(),n,p});save();render();toast(n+' ajouté(e).');$('#sn').focus();return}
  if(b.id=='doimp'){const l=parse($('#imp').value);if(!l.length){toast('Rien à importer : colle d’abord une liste.');return}cl(sc).students.push(...l);save();render();toast(l.length+' élève(s) importé(s).');return}
  if(d.ed){const s=cl(sc).students.find(x=>x.id==d.ed),n=prompt('Nom :',s.n);if(n===null)return;const p=prompt('Prénom :',s.p);if(p===null)return;if(n.trim())s.n=n.trim();s.p=p.trim();save();render();return}
@@ -356,6 +700,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
  const t=e.target,i=t.id;
  if(i=='lg')setLang(t.value);
+  else if(i=='th'){theme=hasOwn(THEMES,t.value)?t.value:'light';store('presences_theme',theme);applyTheme();const c=$('#cp');if(c){c.hidden=theme!='custom';c.open=theme=='custom'}}
+  else if(i=='c-page'||i=='c-acc'){}
   else if(i=='ac'){cur.cls=t.value;unl.clear();render()}
  else if(i=='ad'){cur.date=t.value||today();unl.clear();render()}
  else if(i=='as'){cur.ses=t.value.trim();unl.clear();render()}
@@ -364,7 +710,7 @@ document.addEventListener('change',e=>{
  else if(i=='ft'){to=t.value;render()}
  else if(i=='seuil'){D.seuil=Math.max(1,+t.value||1);save();render()}
  else if(i=='fi'&&t.files[0]){const f=t.files[0];readFile(f,x=>{if(x.includes('\ufffd'))readFile(f,y=>{$('#imp').value=y},'windows-1252');else $('#imp').value=x})}
- else if(i=='rs'&&t.files[0]){readFile(t.files[0],x=>{try{const n=JSON.parse(x);if(!Array.isArray(n.classes))throw 0;if(confirm('Remplacer toutes les données actuelles par cette sauvegarde ?')){D=n;D.sessions=D.sessions||[];D.seuil=D.seuil||3;save();sc='';render()}}catch(err){alert('Ce fichier n’est pas une sauvegarde valide.')}})}
+ else if(i=='rs'&&t.files[0]){readFile(t.files[0],x=>{try{const n=JSON.parse(x);if(!Array.isArray(n.classes))throw 0;if(confirm('Remplacer toutes les données actuelles par cette sauvegarde ?')){D=n;D.sessions=D.sessions||[];D.seuil=D.seuil||3;D.evals=D.evals||[];save();sc='';render()}}catch(err){alert('Ce fichier n’est pas une sauvegarde valide.')}})}
 });
 document.addEventListener('input',e=>{
  if(e.target.classList.contains('cm')){const x=rec().st[e.target.dataset.sid];if(x){x.c=e.target.value;save()}}
@@ -378,7 +724,7 @@ if(sb){
   booted=true;
   if(ev=='PASSWORD_RECOVERY'){mode='recover';user=ses&&ses.user;render();return}
   if(ses&&ses.user){if(!user||user.id!=ses.user.id){user=ses.user;if(mode!='recover')loadData();else render()}}
-  else{user=null;ready=false;D=blank();clearTimeout(idle);$('#pr').innerHTML='';if(mode!='recover')mode='login';render()}
+  else{user=null;ready=false;D=blank();tab=prevTab='appel';nform=null;nimp=null;ntxt='';nmat='';nev='';nsub='saisie';clearTimeout(idle);$('#pr').innerHTML='';if(mode!='recover')mode='login';render()}
  },0)});
  setTimeout(()=>{if(!booted){booted=true;render()}},4000);
 }
