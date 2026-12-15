@@ -88,6 +88,7 @@ tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--ink) 3%,transpare
 nav{backdrop-filter:none;-webkit-backdrop-filter:none}
 nav button{min-height:54px;font-size:12px}
 nav button.on{background:color-mix(in srgb,var(--acc) 12%,transparent);box-shadow:inset 0 3px var(--acc)}
+@media(max-width:420px){nav button{flex:1 1 auto;font-size:11.5px;padding:0 3px}}
 #tt{border-radius:4px;bottom:64px;max-width:696px;margin:auto;font-weight:400}
 .warn{border-radius:4px}
 .auth{margin-top:24px;text-align:start}.auth h1{font-size:22px}.link{text-align:start;padding:0}
@@ -105,8 +106,6 @@ main .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:cent
  td,th{border:1px solid #999;font-size:11px;padding:3px;text-align:center;color:#000}
  td:first-child,th:first-child{text-align:start}
 }
-
-.wa{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--acc);border-radius:10px;color:var(--link);font-weight:700;text-decoration:none}
 </style></head><body>
 <main id="m"></main>
 <nav id="nv"></nav>
@@ -118,8 +117,8 @@ main .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:cent
    Utilise l'URL du projet et la clé "anon / public". JAMAIS la clé "service_role". */
 const SUPABASE_URL='https://zyywovtekdyovxtypgvz.supabase.co';
 const SUPABASE_KEY='sb_publishable_5TBkm-G7vbYfA5G7hLN6TQ_nupLt39s';
-/* ===== CONTACT : à modifier ici ===== */
-const WHATSAPP='221781736565';      /* ton numéro WhatsApp : indicatif pays + numéro, sans + ni espaces */
+/* Clé PUBLIQUE des rappels (VAPID). À coller ici, voir GUIDE-RAPPELS.md. Laisse vide tant que les rappels ne sont pas installés. */
+const VAPID_PUBLIC='';
 /* ====================================================================== */
 </script>
 <script>
@@ -256,7 +255,6 @@ applyTheme();
 function setLang(v){lang=v;try{localStorage.setItem('presences_lang',v)}catch(e){}
  lastEm=($('#em')||{}).value||lastEm;document.documentElement.lang=v;document.documentElement.dir=v=='ar'?'rtl':'ltr';document.title=v=='fr'?'Karnet':tr('Karnet');(user&&ready?keep:render)()}
 document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';
-const waHref=()=>'https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent({fr:'Bonjour, je vous écris à propos de Karnet : ',en:'Hello, I am writing about Karnet: ',ar:'مرحبا، أكتب إليكم بخصوص Karnet: '}[lang]||'');
 const _al=window.alert.bind(window),_cf=window.confirm.bind(window),_pr=window.prompt.bind(window);
 window.alert=m=>_al(tr(m));window.confirm=m=>_cf(tr(m));window.prompt=(m,v)=>_pr(tr(m),v);
 
@@ -266,7 +264,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const fd=d=>d.split('-').reverse().join('/');
 const LAB={P:'Présent',A:'Absent',R:'Retard',J:'Justifié'};
-const TABS={appel:'Appel',hist:'Historique',stats:'Stats',notes:'Notes',classes:'Classes',exp:'Export'};
+const TABS={appel:'Appel',edt:'Horaire',hist:'Historique',stats:'Stats',notes:'Notes',classes:'Classes',exp:'Export'};
 const unl=new Set();let tab='appel',cur={cls:'',date:today(),ses:''},sc='',from='',to='';
 const cl=id=>D.classes.find(c=>c.id==id);
 const sorted=c=>[...c.students].sort((a,b)=>(a.n+' '+a.p).localeCompare(b.n+' '+b.p,'fr'));
@@ -567,10 +565,6 @@ RULES.push(
 [/^Note déjà saisie : (.*)$/,{en:'Already entered: $1',ar:'مدخلة سابقًا: $1'}],
 [/^(\d+) note\(s\) importée\(s\)\.$/,{en:'$1 mark(s) imported.',ar:'تم استيراد $1 نقطة.'}]);
 
-Object.assign(DICT.en,{'Hors ligne : en attente d’envoi':'Offline: waiting to sync','Pas de connexion : tes modifications sont gardées sur ce téléphone et seront envoyées dès que possible.':'No connection: your changes are kept on this phone and will be sent as soon as possible.'});
-Object.assign(DICT.ar,{'Hors ligne : en attente d’envoi':'غير متصل: في انتظار الإرسال','Pas de connexion : tes modifications sont gardées sur ce téléphone et seront envoyées dès que possible.':'لا يوجد اتصال: تعديلاتك محفوظة على هذا الهاتف وسيتم إرسالها في أقرب وقت.'});
-Object.assign(DICT.en,{'Une question ?':'A question?','Écris-nous sur WhatsApp.':'Write to us on WhatsApp.','Nous écrire sur WhatsApp':'Message us on WhatsApp'});
-Object.assign(DICT.ar,{'Une question ?':'هل لديك سؤال؟','Écris-nous sur WhatsApp.':'راسلنا عبر واتساب.','Nous écrire sur WhatsApp':'راسلنا عبر واتساب'});
 const cfgOk=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL)&&SUPABASE_KEY.length>40&&window.supabase;
 const sb=cfgOk?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let user=null,ready=false,booted=false,mode=/type=recovery/.test(location.hash)?'recover':'login',lastEm='',lerr='',dirty=false,busy=false,sst='ok',lastUp=null,idle;
@@ -579,75 +573,29 @@ const ERR={'Invalid login credentials':'Email ou mot de passe incorrect.','Email
 const NET='Connexion au serveur impossible. Vérifie ta connexion internet, ouvre l’appli depuis ton lien Netlify (pas depuis un aperçu ou un fichier reçu) et vérifie que ton projet Supabase n’est pas en pause.';
 const isNet=m=>/NetworkError|Failed to fetch|Load failed|fetch/i.test(m||'');
 const em=e=>ERR[e.message]||(isNet(e.message)?NET:/signups not allowed/i.test(e.message)?'Les inscriptions sont fermées.':/password/i.test(e.message)?'Mot de passe trop faible (8 caractères minimum).':/rate|seconds/i.test(e.message)?'Trop de tentatives, réessaie dans une minute.':'Erreur : '+e.message);
-const ssText=()=>sst=='ok'?'Enregistré':sst=='wait'?'Enregistrement…':sst=='off'?'Hors ligne : en attente d’envoi':'Non enregistré';
+const ssText=()=>sst=='ok'?'Enregistré':sst=='wait'?'Enregistrement…':'Non enregistré';
 const showSt=()=>{const e=$('#ss');if(e)e.textContent=tr(ssText())};
-let offlineMode=false,warned=false;
-const CK=()=>'karnet_cache_v1_'+(user?user.id:'');
-function cacheSave(){try{localStorage.setItem(CK(),JSON.stringify({d:D,b:lastUp,p:(dirty||busy)?1:0}))}catch(e){}}
-function cacheLoad(){try{const c=JSON.parse(localStorage.getItem(CK()));return c&&c.d?c:null}catch(e){return null}}
-const rememberUser=()=>{try{localStorage.setItem('karnet_last_user',JSON.stringify({id:user.id,email:user.email}))}catch(e){}};
-const lastUser=()=>{try{const u=JSON.parse(localStorage.getItem('karnet_last_user'));return u&&u.id?u:null}catch(e){return null}};
-const forgetUser=()=>{try{localStorage.removeItem('karnet_last_user')}catch(e){}};
-const cacheFor=u=>{const o=user;user=u;const c=cacheLoad();user=o;return c};
-async function canReach(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);await fetch(SUPABASE_URL+'/auth/v1/health',{headers:{apikey:SUPABASE_KEY},cache:'no-store',signal:c.signal});clearTimeout(t);return true}catch(e){return false}}
 async function flush(){
- if(busy||!dirty||!user)return;
- if(offlineMode||!navigator.onLine){sst='off';showSt();return}
- busy=true;dirty=false;let err=null;
- try{
-  const{data:cu,error:e1}=await sb.from('app_data').select('updated_at').maybeSingle();
-  if(e1)throw e1;
-  if(cu&&cu.updated_at!==lastUp){
-   try{localStorage.setItem('karnet_backup_'+user.id,JSON.stringify({t:Date.now(),d:D}))}catch(e){}
-   if(!confirm('Ce carnet a aussi été modifié sur un autre appareil. OK = garder les modifications de ce téléphone (elles remplacent l’autre version). Annuler = reprendre la version en ligne (les modifications de ce téléphone seront perdues).')){
-    const{data:sv,error:e2}=await sb.from('app_data').select('data,updated_at').maybeSingle();
-    if(e2)throw e2;
-    D=Object.assign(blank(),sv.data);lastUp=sv.updated_at;busy=false;sst='ok';cacheSave();showSt();keep();return}
-  }
-  const{data:r,error}=await sb.from('app_data').upsert({user_id:user.id,data:D,updated_at:new Date().toISOString()}).select('updated_at').single();
-  if(error)throw error;lastUp=r&&r.updated_at;
- }catch(e){err=e}
+ if(busy||!dirty||!user)return;busy=true;dirty=false;
+ const{data:r,error}=await sb.from('app_data').upsert({user_id:user.id,data:D,updated_at:new Date().toISOString()}).select('updated_at').single();
  busy=false;
- if(err){dirty=true;sst=isNet(err.message)?'off':'err';if(!warned){warned=true;toast(sst=='off'?'Pas de connexion : tes modifications sont gardées sur ce téléphone et seront envoyées dès que possible.':'Non enregistré : '+err.message)}}
- else{warned=false;sst=dirty?'wait':'ok'}
- cacheSave();showSt();if(!err&&dirty)flush();
+ if(error){dirty=true;sst='err';toast('Non enregistré : vérifie ta connexion internet.')}else{lastUp=r&&r.updated_at;sst=dirty?'wait':'ok'}
+ showSt();if(dirty&&sst=='wait')flush();
 }
-const save=()=>{dirty=true;sst='wait';cacheSave();showSt();flush()};
-const bump=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(dirty||offlineMode||!navigator.onLine){bump();return}sb.auth.signOut()},9e5)};
+const save=()=>{dirty=true;sst='wait';showSt();flush()};
+const bump=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(dirty){bump();return}sb.auth.signOut()},9e5)};
 async function loadData(){
  ready=false;lerr='';render();
- let data=null,error=null;
- if(offlineMode||!navigator.onLine)error={message:'Failed to fetch'};
- else try{({data,error}=await sb.from('app_data').select('data,updated_at').maybeSingle())}catch(e){error=e}
- const c=cacheLoad();
- if(error){
-  if(c&&isNet(error.message)){offlineMode=true;D=Object.assign(blank(),c.d);lastUp=c.b;dirty=!!c.p;sst='off';sc='';cur={cls:'',date:today(),ses:''};ready=true;render();bump();return}
-  lerr=isNet(error.message)?NET:/app_data|relation|schema/i.test(error.message)?'Table « app_data » inaccessible. Détail : '+error.message:'Chargement impossible : '+error.message;render();return}
- offlineMode=false;
- if(c&&c.p){D=Object.assign(blank(),c.d);lastUp=c.b;dirty=true;sst='wait'}
- else{D=Object.assign(blank(),data?data.data:{});lastUp=data?data.updated_at:null;dirty=false;sst='ok';cacheSave()}
- sc='';cur={cls:'',date:today(),ses:''};ready=true;render();bump();if(dirty)flush();
+ const{data,error}=await sb.from('app_data').select('data,updated_at').maybeSingle();
+ if(error){lerr=isNet(error.message)?NET:/app_data|relation|schema/i.test(error.message)?'Table « app_data » inaccessible. Détail : '+error.message:'Chargement impossible : '+error.message;render();return}
+ D=Object.assign(blank(),data?data.data:{});lastUp=data?data.updated_at:null;sc='';cur={cls:'',date:today(),ses:''};ready=true;render();bump();deepLink();pushSync();
 }
 async function refresh(){
- if(!user||!ready||dirty||busy||offlineMode)return;
- let r;try{r=await sb.from('app_data').select('data,updated_at').maybeSingle()}catch(e){return}
- const data=r.data;
- if(data&&data.updated_at!==lastUp&&!dirty&&!busy){D=Object.assign(blank(),data.data);lastUp=data.updated_at;cacheSave();keep()}
+ if(!user||!ready||dirty||busy)return;
+ const{data}=await sb.from('app_data').select('data,updated_at').maybeSingle();
+ if(data&&data.updated_at!==lastUp&&!dirty&&!busy){D=Object.assign(blank(),data.data);lastUp=data.updated_at;keep()}
 }
-async function reconnect(){
- if(!offlineMode||busy)return;
- let ss=null;try{ss=(await sb.auth.getSession()).data.session}catch(e){}
- if(ss){offlineMode=false;user=ss.user;rememberUser();flush();refresh();return}
- if(await canReach()){lastEm=user?user.email||'':lastEm;user=null;ready=false;offlineMode=false;dirty=false;D=blank();mode='login';render()}
-}
-async function logout(){
- if(dirty)await flush();
- if(dirty&&!confirm('Des modifications ne sont pas encore envoyées (pas de connexion). Si tu te déconnectes maintenant, elles seront perdues. Te déconnecter quand même ?'))return;
- forgetUser();try{localStorage.removeItem(CK())}catch(e){}
- offlineMode=false;
- let r=null;try{r=await sb.auth.signOut()}catch(e){}
- if(!r||r.error)await sb.auth.signOut({scope:'local'});
-}
+async function logout(){if(dirty)await flush();await sb.auth.signOut()}
 async function doAuth(){
  const email=$('#em').value.trim(),pw=$('#pw').value;
  if(!email||!pw)return toast('Écris ton email et ton mot de passe.');
@@ -691,15 +639,182 @@ const cfgUI=()=>`<div class="auth">${brand('Karnet',window.supabase?'Configurati
 let prevTab='appel';
 const topbar=()=>{if(tab!='param')prevTab=tab;return `<div class="top"><b class="brand">Karnet</b><span id="ss">${ssText()}</span><button id="set" data-t="${tab=='param'?prevTab:'param'}">${tab=='param'?'Retour':'Paramètres'}</button></div>`};
 const vParam=()=>`<div class="card"><b>Apparence</b><label>Thème${themeSel()}</label><label>Langue${langSel()}</label></div>${colorUI()}
-<div class="card"><b>Mon compte</b><p class="mut">${esc(user.email)}</p><button id="lk" style="width:100%">Se déconnecter</button></div><div class="card"><b>Une question ?</b><p class="mut">Écris-nous sur WhatsApp.</p><a class="wa" href="${waHref()}" target="_blank" rel="noopener">Nous écrire sur WhatsApp</a></div>`;
+<div class="card"><b>Mon compte</b><p class="mut">${esc(user.email)}</p><button id="lk" style="width:100%">Se déconnecter</button></div>`;
 function render0(){
  if(!sb){$('#nv').innerHTML='';$('#m').innerHTML=cfgUI();return}
  if(!booted||(user&&!ready&&mode!='recover')){$('#nv').innerHTML='';$('#m').innerHTML=loadUI();return}
  if(mode=='recover'){$('#nv').innerHTML='';$('#m').innerHTML=recoverUI();return}
  if(!user){$('#nv').innerHTML='';$('#m').innerHTML=authUI();return}
  $('#nv').innerHTML=Object.keys(TABS).map(t=>`<button data-t="${t}" class="${t==tab?'on':''}">${TABS[t]}</button>`).join('');
- $('#m').innerHTML=topbar()+({appel:vAppel,hist:vHist,stats:vStats,notes:vNotes,classes:vClasses,exp:vExp,param:vParam})[tab]();
+ $('#m').innerHTML=topbar()+({appel:vAppel,edt:vEdt,hist:vHist,stats:vStats,notes:vNotes,classes:vClasses,exp:vExp,param:vParam})[tab]();
 }
+/* ===== Emploi du temps (Horaire) + rappels de cours ===== */
+Object.assign(DICT.en,{
+'Horaire':'Timetable','Aujourd’hui':'Today','Pas de cours aujourd’hui.':'No class today.','Faire l’appel':'Take attendance',
+'Nouveau créneau':'New slot','Modifier le créneau':'Edit slot','Jour':'Day','Début':'Start','Fin':'End','École':'School','Matière':'Subject','Période':'Period',
+'Toute l’année':'Whole year','Ajouter le créneau':'Add the slot','Enregistrer le créneau':'Save the slot','Annuler':'Cancel',
+'ex. Lycée de Thiès':'e.g. Thiès High School','ex. Maths':'e.g. Maths','ex. Semestre 1':'e.g. Semester 1',
+'Lundi':'Monday','Mardi':'Tuesday','Mercredi':'Wednesday','Jeudi':'Thursday','Vendredi':'Friday','Samedi':'Saturday','Dimanche':'Sunday',
+'Aucun créneau pour l’instant. Ajoute le premier avec le formulaire ci-dessus.':'No slot yet. Add the first one with the form above.',
+'Semestres':'Semesters','Si ton emploi du temps change selon le semestre, crée tes semestres, puis choisis la période de chaque créneau. Sinon, garde « Toute l’année ».':'If your timetable changes by semester, create your semesters, then choose the period of each slot. Otherwise keep “Whole year”.',
+'Ajouter le semestre':'Add the semester','Rappels de cours':'Class reminders','Prévenir avant le cours':'Warn me before class',
+'5 min avant':'5 min before','10 min avant':'10 min before','15 min avant':'15 min before','30 min avant':'30 min before','1 h avant':'1 h before',
+'Activer les rappels':'Turn on reminders','Désactiver les rappels':'Turn off reminders','Envoyer un rappel test':'Send a test reminder',
+'Vérification…':'Checking…','Rappels activés sur cet appareil : tu seras prévenu(e) même si Karnet est fermée.':'Reminders are on for this device: you will be notified even when Karnet is closed.',
+'Les rappels sont désactivés sur cet appareil.':'Reminders are off on this device.',
+'Les notifications sont bloquées pour Karnet. Autorise-les dans les réglages du navigateur ou du téléphone, puis reviens ici.':'Notifications are blocked for Karnet. Allow them in your browser or phone settings, then come back here.',
+'Ce navigateur ne gère pas les rappels. Utilise Chrome (Android ou ordinateur).':'This browser does not support reminders. Use Chrome (Android or computer).',
+'Sur iPhone, installe d’abord Karnet sur l’écran d’accueil (Paramètres > Installer l’appli), puis ouvre-la depuis l’icône.':'On iPhone, first install Karnet on the home screen (Settings > Install the app), then open it from its icon.',
+'Les rappels ne sont pas encore configurés sur le serveur.':'Reminders are not yet set up on the server.',
+'Choisis une classe.':'Choose a class.','Choisis l’heure de début et de fin.':'Choose the start and end time.','L’heure de fin doit être après l’heure de début.':'The end time must be after the start time.',
+'Créneau ajouté.':'Slot added.','Créneau modifié.':'Slot updated.','Supprimer ce créneau ?':'Delete this slot?','Supprimer ce semestre et ses créneaux ?':'Delete this semester and its slots?',
+'Écris le nom du semestre.':'Write the semester name.','Choisis des dates valides pour le semestre.':'Choose valid dates for the semester.','Semestre ajouté.':'Semester added.',
+'Délai enregistré.':'Delay saved.','Rappels activés sur cet appareil.':'Reminders turned on for this device.','Rappels désactivés.':'Reminders turned off.',
+'Impossible d’activer les rappels.':'Could not turn on reminders.','Ceci est un rappel de test. Tout fonctionne.':'This is a test reminder. Everything works.','Test impossible sur cet appareil.':'Test not possible on this device.'
+});
+Object.assign(DICT.ar,{
+'Horaire':'الجدول','Aujourd’hui':'اليوم','Pas de cours aujourd’hui.':'لا توجد حصص اليوم.','Faire l’appel':'تسجيل الحضور',
+'Nouveau créneau':'حصة جديدة','Modifier le créneau':'تعديل الحصة','Jour':'اليوم','Début':'البداية','Fin':'النهاية','École':'المدرسة','Matière':'المادة','Période':'الفترة',
+'Toute l’année':'طوال السنة','Ajouter le créneau':'إضافة الحصة','Enregistrer le créneau':'حفظ الحصة','Annuler':'إلغاء',
+'ex. Lycée de Thiès':'مثال: ثانوية تييس','ex. Maths':'مثال: رياضيات','ex. Semestre 1':'مثال: الفصل 1',
+'Lundi':'الاثنين','Mardi':'الثلاثاء','Mercredi':'الأربعاء','Jeudi':'الخميس','Vendredi':'الجمعة','Samedi':'السبت','Dimanche':'الأحد',
+'Aucun créneau pour l’instant. Ajoute le premier avec le formulaire ci-dessus.':'لا توجد حصص بعد. أضف الأولى بالنموذج أعلاه.',
+'Semestres':'الفصول','Si ton emploi du temps change selon le semestre, crée tes semestres, puis choisis la période de chaque créneau. Sinon, garde « Toute l’année ».':'إذا كان جدولك يتغير حسب الفصل، أنشئ فصولك ثم اختر فترة كل حصة. وإلا فاترك «طوال السنة».',
+'Ajouter le semestre':'إضافة الفصل','Rappels de cours':'تذكيرات الحصص','Prévenir avant le cours':'نبّهني قبل الحصة',
+'5 min avant':'قبل 5 دقائق','10 min avant':'قبل 10 دقائق','15 min avant':'قبل 15 دقيقة','30 min avant':'قبل 30 دقيقة','1 h avant':'قبل ساعة',
+'Activer les rappels':'تفعيل التذكيرات','Désactiver les rappels':'إيقاف التذكيرات','Envoyer un rappel test':'إرسال تذكير تجريبي',
+'Vérification…':'جارٍ التحقق…','Rappels activés sur cet appareil : tu seras prévenu(e) même si Karnet est fermée.':'التذكيرات مفعّلة على هذا الجهاز: ستصلك التنبيهات حتى لو كان Karnet مغلقًا.',
+'Les rappels sont désactivés sur cet appareil.':'التذكيرات متوقفة على هذا الجهاز.',
+'Les notifications sont bloquées pour Karnet. Autorise-les dans les réglages du navigateur ou du téléphone, puis reviens ici.':'الإشعارات محظورة لـ Karnet. اسمح بها من إعدادات المتصفح أو الهاتف ثم عد إلى هنا.',
+'Ce navigateur ne gère pas les rappels. Utilise Chrome (Android ou ordinateur).':'هذا المتصفح لا يدعم التذكيرات. استخدم Chrome (أندرويد أو حاسوب).',
+'Sur iPhone, installe d’abord Karnet sur l’écran d’accueil (Paramètres > Installer l’appli), puis ouvre-la depuis l’icône.':'على آيفون، ثبّت Karnet أولًا على الشاشة الرئيسية (الإعدادات > تثبيت التطبيق) ثم افتحه من أيقونته.',
+'Les rappels ne sont pas encore configurés sur le serveur.':'لم يتم إعداد التذكيرات على الخادم بعد.',
+'Choisis une classe.':'اختر قسمًا.','Choisis l’heure de début et de fin.':'اختر وقت البداية والنهاية.','L’heure de fin doit être après l’heure de début.':'يجب أن يكون وقت النهاية بعد وقت البداية.',
+'Créneau ajouté.':'تمت إضافة الحصة.','Créneau modifié.':'تم تعديل الحصة.','Supprimer ce créneau ?':'حذف هذه الحصة؟','Supprimer ce semestre et ses créneaux ?':'حذف هذا الفصل وحصصه؟',
+'Écris le nom du semestre.':'اكتب اسم الفصل.','Choisis des dates valides pour le semestre.':'اختر تواريخ صحيحة للفصل.','Semestre ajouté.':'تمت إضافة الفصل.',
+'Délai enregistré.':'تم حفظ المدة.','Rappels activés sur cet appareil.':'تم تفعيل التذكيرات على هذا الجهاز.','Rappels désactivés.':'تم إيقاف التذكيرات.',
+'Impossible d’activer les rappels.':'تعذر تفعيل التذكيرات.','Ceci est un rappel de test. Tout fonctionne.':'هذا تذكير تجريبي. كل شيء يعمل.','Test impossible sur cet appareil.':'التجربة غير ممكنة على هذا الجهاز.'
+});
+
+const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const RAPPELS=[[5,'5 min avant'],[10,'10 min avant'],[15,'15 min avant'],[30,'30 min avant'],[60,'1 h avant']];
+let eid='',pst='';
+const edt=()=>{const e=D.edt&&typeof D.edt=='object'?D.edt:(D.edt={});if(!Array.isArray(e.slots))e.slots=[];if(!Array.isArray(e.sems))e.sems=[];if(!RAPPELS.some(r=>r[0]==e.rappel))e.rappel=15;return e};
+const dow=date=>(new Date(date+'T12:00:00').getDay()+6)%7;
+const slotOn=(s,date)=>{if(!s.sem)return true;const m=edt().sems.find(x=>x.id==s.sem);return !!m&&(!m.debut||date>=m.debut)&&(!m.fin||date<=m.fin)};
+const todaySlots=()=>{const t=today(),d=dow(t);return edt().slots.filter(s=>s.j==d&&slotOn(s,t)).sort((a,b)=>a.d.localeCompare(b.d))};
+const semName=id=>{const m=edt().sems.find(x=>x.id==id);return m?m.nom:''};
+const slotLine=s=>{const c=cl(s.cls);return `<b>${esc(s.d)}–${esc(s.f)}</b> · ${esc(c?c.name:'?')}${s.ec?' · '+esc(s.ec):''}${s.mat?' · '+esc(s.mat):''}`};
+function goSlot(s){
+ if(!s||!cl(s.cls))return;
+ cur={cls:s.cls,date:today(),ses:(s.mat?s.mat+' ':'')+s.d};unl.clear();tab='appel';render();scrollTo(0,0);
+}
+function pcard(){
+ const E=edt();
+ const st={'':'Vérification…',x:isIOS&&!installed()?'Sur iPhone, installe d’abord Karnet sur l’écran d’accueil (Paramètres > Installer l’appli), puis ouvre-la depuis l’icône.':'Ce navigateur ne gère pas les rappels. Utilise Chrome (Android ou ordinateur).',
+  d:'Les notifications sont bloquées pour Karnet. Autorise-les dans les réglages du navigateur ou du téléphone, puis reviens ici.',
+  v:'Les rappels ne sont pas encore configurés sur le serveur.',
+  off:'Les rappels sont désactivés sur cet appareil.',on:'Rappels activés sur cet appareil : tu seras prévenu(e) même si Karnet est fermée.'}[pst];
+ return `<div class="card" id="pcard"><b>Rappels de cours</b>
+ <label>Prévenir avant le cours<select id="e-r">${RAPPELS.map(r=>`<option value="${r[0]}" ${r[0]==E.rappel?'selected':''}>${r[1]}</option>`).join('')}</select></label>
+ <p class="mut">${st}</p>
+ ${pst=='off'?'<button class="big" id="rm-on">Activer les rappels</button>':''}
+ ${pst=='on'?'<button id="rm-test" style="width:100%;margin:6px 0">Envoyer un rappel test</button><button id="rm-off" class="dng" style="width:100%">Désactiver les rappels</button>':''}</div>`;
+}
+function vEdt(){
+ if(!D.classes.length)return none;
+ const E=edt(),t=today(),ts=todaySlots(),ed=(eid&&E.slots.find(s=>s.id==eid))||{};
+ const ecoles=[...new Set(E.slots.map(s=>s.ec).filter(Boolean))];
+ setTimeout(pushRefresh,0);
+ let h=`<div class="card"><b>Aujourd’hui</b> <span class="mut">${esc(tr(JOURS[dow(t)]))} ${fd(t)}</span>${ts.length?ts.map(s=>`<div class="li"><span>${slotLine(s)}</span><button data-eg="${s.id}">Faire l’appel</button></div>`).join(''):'<p class="mut">Pas de cours aujourd’hui.</p>'}</div>`;
+ h+=pcard();
+ h+=`<div class="card" id="efm"><b>${eid?'Modifier le créneau':'Nouveau créneau'}</b>
+ <label>Jour<select id="e-j">${JOURS.map((j,i)=>`<option value="${i}" ${i==(eid?ed.j:dow(t))?'selected':''}>${j}</option>`).join('')}</select></label>
+ <div class="row"><label>Début<input type="time" id="e-d" value="${ed.d||'08:00'}"></label><label>Fin<input type="time" id="e-f" value="${ed.f||'10:00'}"></label></div>
+ <label>Classe<select id="e-c">${opts(ed.cls||'')}</select></label>
+ <label>École<input id="e-s" list="e-sl" maxlength="60" autocomplete="off" value="${esc(ed.ec||'')}" placeholder="ex. Lycée de Thiès"></label><datalist id="e-sl">${ecoles.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+ <label>Matière<input id="e-m" maxlength="40" autocomplete="off" value="${esc(ed.mat||'')}" placeholder="ex. Maths"></label>
+ <label>Période<select id="e-p"><option value="">Toute l’année</option>${E.sems.map(m=>`<option value="${m.id}" ${m.id==ed.sem?'selected':''}>${esc(m.nom)}</option>`).join('')}</select></label>
+ <button class="big" id="e-add">${eid?'Enregistrer le créneau':'Ajouter le créneau'}</button>${eid?'<button id="e-cancel" style="width:100%">Annuler</button>':''}</div>`;
+ const any=E.slots.length>0;
+ h+=any?JOURS.map((j,i)=>{const L=E.slots.filter(s=>s.j==i).sort((a,b)=>a.d.localeCompare(b.d));return L.length?`<div class="card"><b>${j}</b>${L.map(s=>`<div class="li"><span>${slotLine(s)}${s.sem?`<br><span class="mut">${esc(semName(s.sem))}</span>`:''}</span><span class="nbox"><button data-ee="${s.id}">Modifier</button><button class="dng" data-ex="${s.id}">Supprimer</button></span></div>`).join('')}</div>`:''}).join(''):'<div class="card"><p class="mut">Aucun créneau pour l’instant. Ajoute le premier avec le formulaire ci-dessus.</p></div>';
+ h+=`<div class="card"><b>Semestres</b><p class="mut">Si ton emploi du temps change selon le semestre, crée tes semestres, puis choisis la période de chaque créneau. Sinon, garde « Toute l’année ».</p>
+ ${E.sems.map(m=>`<div class="li"><span>${esc(m.nom)} · ${fd(m.debut)} → ${fd(m.fin)}</span><button class="dng" data-esx="${m.id}">Supprimer</button></div>`).join('')}
+ <input id="e-sn" maxlength="40" autocomplete="off" placeholder="ex. Semestre 1"><div class="row"><label>Du<input type="date" id="e-sd"></label><label>Au<input type="date" id="e-sf"></label></div>
+ <button class="big" id="e-sadd">Ajouter le semestre</button></div>`;
+ return h;
+}
+
+/* --- notifications push (même appli fermée) --- */
+const b64u=s=>{const r=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol!='file:';
+async function pushState(){
+ if(!pushOK())return 'x';
+ if(Notification.permission=='denied')return 'd';
+ if(!VAPID_PUBLIC)return 'v';
+ try{const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();return s&&Notification.permission=='granted'?'on':'off'}catch(e){return 'x'}
+}
+async function pushRefresh(){const v=await pushState();if(v!==pst){pst=v;const c=$('#pcard');if(c){c.outerHTML=pcard();applyLang($('#pcard'))}}}
+async function saveSub(s){
+ const j=s.toJSON();
+ const{error}=await sb.rpc('save_push_sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),p_lang:lang});
+ if(error)throw error;
+}
+async function pushOn(){
+ const p=await Notification.requestPermission();
+ if(p!='granted')throw new Error(p=='denied'?'blocked':'dismissed');
+ const reg=await navigator.serviceWorker.ready;
+ let s=await reg.pushManager.getSubscription(),fresh=false;
+ if(!s){s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});fresh=true}
+ try{await saveSub(s)}catch(e){if(fresh)await s.unsubscribe();throw e}
+}
+async function pushOff(){
+ const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();
+ if(s){await sb.from('push_subs').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}
+}
+/* après connexion : remet à jour le fuseau horaire et la langue de l'appareil */
+async function pushSync(){
+ try{if(!pushOK()||!VAPID_PUBLIC||Notification.permission!='granted')return;
+  const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();if(s)await saveSub(s)}catch(e){}
+}
+/* clic sur un rappel : ouvre directement l'appel de la bonne classe */
+function deepLink(){
+ const q=new URLSearchParams(location.search),c=q.get('cls');if(!c)return;
+ history.replaceState(null,'',location.pathname);
+ if(cl(c)){cur={cls:c,date:today(),ses:(q.get('ses')||'').slice(0,80)};unl.clear();tab='appel';render()}
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
+ const g=e.data&&e.data.go;if(typeof g!='string')return;
+ try{const u=new URL(g,location.href);if(u.origin!=location.origin)return;history.replaceState(null,'',u.pathname+u.search)}catch(_){return}
+ if(ready)deepLink();
+});
+
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.eg){goSlot(edt().slots.find(s=>s.id==d.eg));return}
+ if(d.ee){eid=d.ee;render();const f=$('#efm');if(f)f.scrollIntoView();return}
+ if(d.ex){if(confirm(tr('Supprimer ce créneau ?'))){const E=edt();E.slots=E.slots.filter(s=>s.id!=d.ex);if(eid==d.ex)eid='';save();render()}return}
+ if(b.id=='e-cancel'){eid='';render();return}
+ if(b.id=='e-add'){
+  const E=edt(),v=i=>($(i).value||'').trim();
+  const o={j:+$('#e-j').value,d:v('#e-d').slice(0,5),f:v('#e-f').slice(0,5),cls:$('#e-c').value,ec:v('#e-s'),mat:v('#e-m'),sem:$('#e-p').value};
+  if(!cl(o.cls)){toast('Choisis une classe.');return}
+  if(!/^\d\d:\d\d$/.test(o.d)||!/^\d\d:\d\d$/.test(o.f)){toast('Choisis l’heure de début et de fin.');return}
+  if(o.f<=o.d){toast('L’heure de fin doit être après l’heure de début.');return}
+  if(eid&&E.slots.find(s=>s.id==eid)){Object.assign(E.slots.find(s=>s.id==eid),o);toast('Créneau modifié.',2500,1)}else{o.id=uid();E.slots.push(o);toast('Créneau ajouté.',2500,1)}
+  eid='';save();render();return}
+ if(b.id=='e-sadd'){
+  const E=edt(),n=$('#e-sn').value.trim(),a=$('#e-sd').value,z=$('#e-sf').value;
+  if(!n){toast('Écris le nom du semestre.');return}
+  if(!a||!z||z<a){toast('Choisis des dates valides pour le semestre.');return}
+  E.sems.push({id:uid(),nom:n,debut:a,fin:z});save();render();toast('Semestre ajouté.',2500,1);return}
+ if(d.esx){if(confirm(tr('Supprimer ce semestre et ses créneaux ?'))){const E=edt();E.sems=E.sems.filter(m=>m.id!=d.esx);E.slots=E.slots.filter(s=>s.sem!=d.esx);eid='';save();render()}return}
+ if(b.id=='rm-on'){try{await pushOn();toast('Rappels activés sur cet appareil.',3000,1)}catch(err){toast('Impossible d’activer les rappels.')}pst='';pushRefresh();return}
+ if(b.id=='rm-off'){try{await pushOff();toast('Rappels désactivés.',2500,1)}catch(err){toast('Impossible d’activer les rappels.')}pushRefresh();return}
+ if(b.id=='rm-test'){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('Karnet',{body:tr('Ceci est un rappel de test. Tout fonctionne.'),icon:'karnet-192.png',badge:'karnet-192.png',tag:'karnet-test'})}catch(err){toast('Test impossible sur cet appareil.')}return}
+});
+document.addEventListener('change',e=>{if(e.target.id=='e-r'){edt().rappel=+e.target.value;save();toast('Délai enregistré.',2500,1)}});
+
 /* ===== Installation sur le téléphone ===== */
 let askInstall=null,helpInstall=false;
 const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -740,7 +855,7 @@ document.addEventListener('click',e=>{
  if(d.delr){if(confirm('Supprimer cet appel ?')){delete D.records[d.delr];save();render()}return}
  if(b.id=='addc'){const v=$('#nc').value.trim();if(!v){toast('Écris d’abord le nom de la classe.');$('#nc').focus();return}const nv=$('#nl').value;if(!nv){toast('Choisis le niveau de la classe.');return}const c={id:uid(),name:v,niveau:nv,students:[]};D.classes.push(c);sc=c.id;save();render();toast('Classe « '+v+' » créée.');return}
  if(b.id=='renc'){const v=prompt('Nouveau nom de la classe :',cl(sc).name);if(v&&v.trim()){cl(sc).name=v.trim();save();render()}return}
- if(b.id=='delc'){if(confirm('Supprimer la classe, tous ses appels et ses notes ?')){D.evals=evals().filter(e=>e.cls!=sc);D.classes=D.classes.filter(c=>c.id!=sc);Object.keys(D.records).forEach(k=>{if(D.records[k].cls==sc)delete D.records[k]});sc='';save();render()}return}
+ if(b.id=='delc'){if(confirm('Supprimer la classe, tous ses appels et ses notes ?')){D.evals=evals().filter(e=>e.cls!=sc);edt().slots=edt().slots.filter(s=>s.cls!=sc);D.classes=D.classes.filter(c=>c.id!=sc);Object.keys(D.records).forEach(k=>{if(D.records[k].cls==sc)delete D.records[k]});sc='';save();render()}return}
  if(b.id=='adds'){const n=$('#sn').value.trim(),p=$('#sp').value.trim();if(!n){toast('Écris au moins le nom de l’élève.');return}cl(sc).students.push({id:uid(),n,p});save();render();toast(n+' ajouté(e).');$('#sn').focus();return}
  if(b.id=='doimp'){const l=parse($('#imp').value);if(!l.length){toast('Rien à importer : colle d’abord une liste.');return}cl(sc).students.push(...l);save();render();toast(l.length+' élève(s) importé(s).');return}
  if(d.ed){const s=cl(sc).students.find(x=>x.id==d.ed),n=prompt('Nom :',s.n);if(n===null)return;const p=prompt('Prénom :',s.p);if(p===null)return;if(n.trim())s.n=n.trim();s.p=p.trim();save();render();return}
@@ -772,16 +887,14 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key!='Enter')return;const i=e.target.id;if(i=='pw'&&mode=='login'||i=='pw2')doAuth();else if(i=='np2')newPw()});
 ['click','touchstart','keydown'].forEach(v=>document.addEventListener(v,()=>{if(user&&ready)bump()},true));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)offlineMode?reconnect():refresh()});
-window.addEventListener('online',()=>offlineMode?reconnect():flush());setInterval(()=>{if(offlineMode)reconnect();else if(dirty)flush()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+window.addEventListener('online',flush);setInterval(()=>{if(dirty)flush()},20000);
 if(sb){
- sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(async()=>{
+ sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>{
   booted=true;
   if(ev=='PASSWORD_RECOVERY'){mode='recover';user=ses&&ses.user;render();return}
-  if(ses&&ses.user){if(!user||user.id!=ses.user.id){user=ses.user;rememberUser();if(mode!='recover')loadData();else render()}else if(offlineMode){offlineMode=false;user=ses.user;flush();refresh()}}
-  else{if(ev!='SIGNED_OUT'&&!user&&mode!='recover'){const lu=lastUser();if(lu&&cacheFor(lu)&&!(await canReach())){user=lu;offlineMode=true;loadData();return}}
-   if(ev=='SIGNED_OUT')forgetUser();
-   user=null;ready=false;offlineMode=false;dirty=false;D=blank();tab=prevTab='appel';nform=null;nimp=null;ntxt='';nmat='';nev='';nsub='saisie';clearTimeout(idle);$('#pr').innerHTML='';if(mode!='recover')mode='login';render()}
+  if(ses&&ses.user){if(!user||user.id!=ses.user.id){user=ses.user;if(mode!='recover')loadData();else render()}}
+  else{user=null;ready=false;D=blank();tab=prevTab='appel';nform=null;nimp=null;ntxt='';nmat='';nev='';nsub='saisie';clearTimeout(idle);$('#pr').innerHTML='';if(mode!='recover')mode='login';render()}
  },0)});
  setTimeout(()=>{if(!booted){booted=true;render()}},4000);
 }
