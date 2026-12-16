@@ -557,7 +557,7 @@ document.addEventListener('click',async ev=>{
 });
 document.addEventListener('change',ev=>{
  const t=ev.target,i=t.id;if(!user)return;
- if(t.classList.contains('nin')){const e=curEv(),x=readNote(t.value,e.max);t.classList.toggle('bad',x===null);if(x===null)return toast('Note invalide. Écris un nombre entre 0 et le maximum, ou ABS.');t.value=showNote(x);setNote(e,t.dataset.nsid,x);return}
+ if(t.classList.contains('nin')){const e=curEv();if(!e){keep();return}const x=readNote(t.value,e.max);t.classList.toggle('bad',x===null);if(x===null)return toast('Note invalide. Écris un nombre entre 0 et le maximum, ou ABS.');t.value=showNote(x);setNote(e,t.dataset.nsid,x);return}
  if(t.classList.contains('npv')){if(nimp)nimp.found[t.dataset.npv]=t.value.trim()===''?'':readNote(t.value,curEv().max)??'';return}
  if(i=='sc'&&tab=='notes'){nform=null;nimp=null;ntxt='';keep()}
  else if(i=='n-level'||i=='n-level2'){if(t.value){cl(sc).niveau=t.value;save();keep()}}
@@ -595,36 +595,150 @@ RULES.push(
 [/^(\d+) note\(s\) importée\(s\)\.$/,{en:'$1 mark(s) imported.',ar:'تم استيراد $1 نقطة.'}]);
 
 const cfgOk=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL)&&SUPABASE_KEY.length>40&&window.supabase;
-const sb=cfgOk?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-let user=null,ready=false,booted=false,mode=/type=recovery/.test(location.hash)?'recover':'login',lastEm='',lerr='',dirty=false,busy=false,sst='ok',lastUp=null,idle;
+/* aucune requête ne reste bloquée plus de 20 s sur un réseau faible */
+const tfetch=(u,o={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),2e4);return fetch(u,{...o,signal:o.signal||c.signal}).finally(()=>clearTimeout(t))};
+const sb=cfgOk?supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:tfetch}}):null;
+let user=null,ready=false,booted=false,mode=/type=recovery/.test(location.hash)?'recover':'login',lastEm='',lerr='',dirty=false,sst='ok',idle;
 const home=()=>location.origin+location.pathname;
 const ERR={'Invalid login credentials':'Email ou mot de passe incorrect.','Email not confirmed':'Confirme d’abord ton email : ouvre le message reçu et clique sur le lien.','User already registered':'Un compte existe déjà avec cet email. Connecte-toi.'};
 const NET='Connexion au serveur impossible. Vérifie ta connexion internet, ouvre l’appli depuis ton lien Netlify (pas depuis un aperçu ou un fichier reçu) et vérifie que ton projet Supabase n’est pas en pause.';
-const isNet=m=>/NetworkError|Failed to fetch|Load failed|fetch/i.test(m||'');
+const isNet=m=>/abort|NetworkError|Failed to fetch|Load failed|fetch/i.test(m||'');
 const em=e=>ERR[e.message]||(isNet(e.message)?NET:/signups not allowed/i.test(e.message)?'Les inscriptions sont fermées.':/password/i.test(e.message)?'Mot de passe trop faible (8 caractères minimum).':/rate|seconds/i.test(e.message)?'Trop de tentatives, réessaie dans une minute.':'Erreur : '+e.message);
-const ssText=()=>sst=='ok'?'Enregistré':sst=='wait'?'Enregistrement…':'Non enregistré';
-const showSt=()=>{const e=$('#ss');if(e)e.textContent=tr(ssText())};
-async function flush(){
- if(busy||!dirty||!user)return;busy=true;dirty=false;
- const{data:r,error}=await sb.from('app_data').upsert({user_id:user.id,data:D,updated_at:new Date().toISOString()}).select('updated_at').single();
- busy=false;
- if(error){dirty=true;sst='err';toast('Non enregistré : vérifie ta connexion internet.')}else{lastUp=r&&r.updated_at;sst=dirty?'wait':'ok'}
- showSt();if(dirty&&sst=='wait')flush();
+/* ===== Copie sur l'appareil + synchronisation sans écrasement ===== */
+let base=blank(),ver=0,seq=0,run=null,again=false,againPull=false,leaving=false,warned=false,stale=false;
+const copy=o=>JSON.parse(JSON.stringify(o));
+/* mêmes valeurs par défaut des trois côtés, pour que la fusion compare ce qui est comparable */
+function norm(x){
+ const d=Object.assign(blank(),x&&typeof x=='object'?copy(x):{});
+ if(!Array.isArray(d.evals))d.evals=[];
+ const e=d.edt=Object.assign({},d.edt);
+ if(!Array.isArray(e.slots))e.slots=[];if(!Array.isArray(e.sems))e.sems=[];if(!e.rappel)e.rappel=15;
+ return d;
 }
-const save=()=>{dirty=true;sst='wait';showSt();flush()};
+/* --- fusion à trois : b = dernière version commune, l = cet appareil, r = serveur --- */
+const isObj=x=>x!==null&&typeof x=='object'&&!Array.isArray(x);
+const same=(a,b)=>{if(a===b)return true;if(Array.isArray(a))return Array.isArray(b)&&a.length==b.length&&a.every((x,i)=>same(x,b[i]));if(isObj(a)&&isObj(b)){const k=Object.keys(a);return k.length==Object.keys(b).length&&k.every(x=>hasK(b,x)&&same(a[x],b[x]))}return false};
+function merge3(b,l,r,c){
+ if(same(l,r))return l;
+ if(same(l,b))return r;
+ if(same(r,b))return l;
+ if(isObj(l)&&isObj(r)){
+  const B=isObj(b)?b:{},o={};
+  new Set([...Object.keys(r),...Object.keys(l)]).forEach(k=>{const v=merge3(B[k],l[k],r[k],c);if(v!==undefined)o[k]=v});
+  return o;
+ }
+ if(Array.isArray(l)&&Array.isArray(r))return mergeList(Array.isArray(b)?b:[],l,r,c);
+ c.n++;return l;
+}
+function mergeList(b,l,r,c){
+ if([...b,...l,...r].every(x=>isObj(x)&&x.id)){
+  const map=a=>Object.fromEntries(a.map(x=>[x.id,x]));
+  return Object.values(merge3(map(b),map(l),map(r),c));
+ }
+ return[...new Set([...r,...l])].filter(x=>l.includes(x)&&r.includes(x)||!b.includes(x));
+}
+/* --- stockage sur l'appareil (IndexedDB), une fiche par compte --- */
+let dbp;
+const openDb=()=>dbp||(dbp=new Promise((ok,ko)=>{const q=indexedDB.open('karnet',1);q.onupgradeneeded=()=>q.result.createObjectStore('u');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}).catch(e=>{dbp=null;throw e}));
+const idb=async(m,fn)=>{const db=await openDb();return new Promise((ok,ko)=>{const t=db.transaction('u',m),q=fn(t.objectStore('u'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ko(t.error)})};
+async function persist(){
+ if(!user||!ready)return true;
+ const id=user.id,v={data:D,base,ver,dirty};
+ try{await idb('readwrite',s=>s.put(v,id));return true}catch(e){return false}
+}
+
+const ssText=()=>sst=='ok'?'Enregistré':sst=='send'?'Envoi…':sst=='local'?'Sur cet appareil, à envoyer':'Non enregistré';
+const showSt=()=>{const e=$('#ss');if(e)e.textContent=tr(ssText())};
+/* on ne reconstruit pas l'écran pendant que le prof écrit dans un champ */
+const typing=()=>{const a=document.activeElement;return!!a&&a.matches('#m input:not([type=checkbox]),#m textarea,#m select')};
+const redraw=()=>{if(typing())stale=true;else{stale=false;keep()}};
+document.addEventListener('focusout',()=>setTimeout(()=>{if(stale&&ready&&!typing())redraw()},300));
+function fail(error){
+ const m=error&&error.message||'';
+ if(!warned){warned=true;toast(isNet(m)||/abort/i.test(m)?'Pas de réseau : tes saisies sont gardées sur cet appareil et seront envoyées plus tard.':'Erreur : '+m,6000)}
+}
+/* reçoit la version du serveur et la fusionne avec ce qui est sur l'appareil */
+function receive(row){
+ const r=norm(row.data),c={n:0},m=norm(merge3(base,D,r,c)),changed=!same(m,D);
+ D=m;base=r;ver=row.version;dirty=!same(m,r);seq++;persist();
+ if(changed)redraw();
+ if(c.n)toast('Modifié aussi sur un autre appareil : la saisie de cet appareil a été gardée.',7000);
+}
+async function exchange(pull){
+ const id=user.id,here=()=>user&&user.id==id&&ready;
+ const{data:{session}}=await sb.auth.getSession();
+ /* sans session valide, le serveur répondrait « vide » : on attend */
+ if(!session||session.user.id!=id){if(dirty)fail({message:'fetch'});return}
+ let check=pull;
+ for(let i=0;i<4&&here();i++){
+  if(check){
+   const h=await sb.from('app_data').select('version').eq('user_id',id).maybeSingle();
+   if(h.error)return fail(h.error);
+   if(!here())return;
+   if(!h.data)ver=0;
+   else if(h.data.version!==ver){
+    const g=await sb.from('app_data').select('data,version').eq('user_id',id).maybeSingle();
+    if(g.error||!g.data)return fail(g.error);
+    if(!here())return;
+    if($('dialog[open]')){setTimeout(()=>sync(true),3000);return}
+    receive(g.data);
+   }
+   check=false;
+  }
+  if(!dirty||tmo)break;
+  const n=seq,sent=copy(D),at=new Date().toISOString();
+  sst='send';showSt();
+  const t=sb.from('app_data'),w=await(ver?t.update({data:sent,updated_at:at}).eq('user_id',id).eq('version',ver):t.insert({user_id:id,data:sent,updated_at:at})).select('version');
+  if(w.error&&w.error.code!='23505')return fail(w.error);
+  if(!here())return;
+  if(!w.data||!w.data.length){check=true;continue}
+  ver=w.data[0].version;base=sent;dirty=seq!==n;warned=false;await persist();
+ }
+}
+function sync(pull){
+ if(!user||!ready)return Promise.resolve();
+ if(run){again=true;againPull=againPull||!!pull;return run}
+ return run=exchange(pull).catch(fail).then(()=>{
+  run=null;
+  if(!dirty)sst='ok';else if(sst!='err')sst='local';
+  showSt();
+  if(again){const p=againPull;again=againPull=false;if(dirty||p)return sync(p)}
+ });
+}
+let tmo=0;
+const mark=()=>{dirty=true;seq++;sst='local';showSt();persist().then(ok=>{if(!ok){sst='err';showSt();toast('Non enregistré : vérifie ta connexion internet.')}})};
+const save=()=>{clearTimeout(tmo);tmo=0;mark();sync()};
+/* frappe d'un motif : gardé tout de suite sur l'appareil, envoyé après une pause */
+const saveSoon=()=>{mark();clearTimeout(tmo);tmo=setTimeout(save,1500)};
+/* envoi immédiat de ce qui attend (sortie du champ, appli mise en arrière-plan, fermeture) */
+const sendNow=()=>{if(tmo)save()};
 const bump=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(dirty){bump();return}sb.auth.signOut()},288e5)};
+function start(){
+ sc='';cur={cls:'',date:today(),ses:''};ready=true;warned=false;sst=dirty?'local':'ok';autoPick();render();bump();deepLink();pushSync();
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+}
 async function loadData(){
  ready=false;lerr='';render();
- const{data,error}=await sb.from('app_data').select('data,updated_at').maybeSingle();
- if(error){lerr=isNet(error.message)?NET:/app_data|relation|schema/i.test(error.message)?'Table « app_data » inaccessible. Détail : '+error.message:'Chargement impossible : '+error.message;render();return}
- D=Object.assign(blank(),data?data.data:{});lastUp=data?data.updated_at:null;sc='';cur={cls:'',date:today(),ses:''};ready=true;autoPick();render();bump();deepLink();pushSync();
+ const id=user.id;let loc=null;
+ try{loc=await idb('readonly',s=>s.get(id))}catch(e){}
+ if(!user||user.id!=id)return;
+ if(loc&&loc.data){D=norm(loc.data);base=norm(loc.base);ver=loc.ver||0;dirty=!!loc.dirty;start();sync(true);return}
+ const{data:{session}}=await sb.auth.getSession();
+ const{data,error}=session?await sb.from('app_data').select('data,version').eq('user_id',id).maybeSingle():{error:{message:'Failed to fetch'}};
+ if(!user||user.id!=id)return;
+ if(error){lerr=isNet(error.message)||/abort/i.test(error.message)?NET:/app_data|relation|schema/i.test(error.message)?'Table « app_data » inaccessible. Détail : '+error.message:'Chargement impossible : '+error.message;render();return}
+ D=norm(data?data.data:{});base=copy(D);ver=data?data.version:0;dirty=false;start();persist();
 }
-async function refresh(){
- if(!user||!ready||dirty||busy)return;
- const{data}=await sb.from('app_data').select('data,updated_at').maybeSingle();
- if(data&&data.updated_at!==lastUp&&!dirty&&!busy){D=Object.assign(blank(),data.data);lastUp=data.updated_at;keep()}
+async function logout(){
+ sendNow();
+ if(dirty)await Promise.race([sync(),new Promise(ok=>setTimeout(ok,8000))]);
+ if(dirty&&!await askDlg({t:'Des saisies ne sont pas encore envoyées',msg:'Si tu te déconnectes maintenant, elles seront effacées.',ok:'Effacer et se déconnecter',danger:1}))return;
+ leaving=true;
+ const{error}=await sb.auth.signOut();
+ if(error){leaving=false;toast('Déconnexion impossible sans réseau.')}
 }
-async function logout(){if(dirty)await flush();await sb.auth.signOut()}
+/* compte mémorisé sur l'appareil : permet d'ouvrir Karnet sans réseau, même session expirée */
+const stored=()=>{try{const s=JSON.parse(localStorage.getItem(sb.auth.storageKey));return s&&s.refresh_token&&s.user||null}catch(e){return null}};
 async function doAuth(){
  const email=$('#em').value.trim(),pw=$('#pw').value;
  if(!email||!pw)return toast('Écris ton email et ton mot de passe.');
@@ -693,9 +807,9 @@ const vPlus=()=>`<div class="card menu"><button data-t="hist">${ic('hist')}<span
 function askDlg(o){return new Promise(res=>{
  const d=document.createElement('dialog');d.className='dlg';d.setAttribute('aria-labelledby','dl-t');
  const F=o.fields||(o.input!==undefined?[['',o.input]]:[]);
- d.innerHTML=`<h2 id="dl-t">${esc(tr(o.t))}</h2>${o.msg?`<p>${esc(tr(o.msg))}</p>`:''}${F.map((f,i)=>`<label>${f[0]?esc(tr(f[0])):''}<input data-f="${i}" value="${esc(f[1])}" autocomplete="off" ${f[0]?'':'aria-labelledby="dl-t"'}></label>`).join('')}<div class="row"><button type="button" data-r="no">${esc(tr('Annuler'))}</button><button type="button" data-r="ok" class="${o.danger?'dng':'big'}" style="${o.danger?'border-color:var(--A)':'margin:0'}">${esc(tr(o.ok||'OK'))}</button></div>`;
+ d.innerHTML=`<h2 id="dl-t">${esc(tr(o.t))}</h2>${o.msg?`<p>${esc(tr(o.msg))}</p>`:''}${F.map((f,i)=>`<label>${f[0]?esc(tr(f[0])):''}<input data-f="${i}" value="${esc(f[1])}" autocomplete="off" ${f[0]?'':'aria-labelledby="dl-t"'}></label>`).join('')}<div class="row${o.alt?' col':''}"><button type="button" data-r="no">${esc(tr('Annuler'))}</button><button type="button" data-r="ok" class="${o.danger?'dng':'big'}" style="${o.danger?'border-color:var(--A)':'margin:0'}">${esc(tr(o.ok||'OK'))}</button>${o.alt?`<button type="button" data-r="alt">${esc(tr(o.alt))}</button>`:''}</div>`;
  const fin=v=>{try{d.close()}catch(_){}d.remove();res(v)};
- d.addEventListener('click',e=>{const r=e.target.closest('button');if(!r)return;if(r.dataset.r=='ok')fin(F.length?[...d.querySelectorAll('input')].map(i=>i.value):true);else if(r.dataset.r=='no')fin(F.length?null:false)});
+ d.addEventListener('click',e=>{const r=e.target.closest('button');if(!r)return;if(r.dataset.r=='ok')fin(F.length?[...d.querySelectorAll('input')].map(i=>i.value):true);else if(r.dataset.r=='alt')fin('alt');else if(r.dataset.r=='no')fin(F.length?null:false)});
  d.addEventListener('cancel',e=>{e.preventDefault();fin(F.length?null:false)});
  d.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.tagName=='INPUT'){e.preventDefault();d.querySelector('[data-r=ok]').click()}});
  document.body.appendChild(d);d.showModal();
@@ -752,6 +866,13 @@ Object.assign(DICT.ar,{
 const addT=(l,o)=>{for(const k in o)if(!hasK(DICT[l],k))DICT[l][k]=o[k]};
 addT('en',{'Plus':'More','Navigation principale':'Main navigation','Liste des élèves à importer':'List of students to import','Cours en cours':'Class in progress','Prochain cours':'Next class','Choisir ce cours':'Use this class','Ajouter un créneau':'Add a slot','Période affichée':'Period shown','En cours':'Current','Toutes':'All','Alerte':'Alert','Zone sensible':'Sensitive area','Supprimer la classe efface aussi ses élèves, ses appels et ses notes. Fais d’abord une sauvegarde (Plus > Export).':'Deleting the class also erases its students, roll calls and marks. Make a backup first (More > Export).','Nouveau nom de la classe':'New class name','Modifier l’élève':'Edit student','Retirer cet élève de la classe ?':'Remove this student from the class?','Enregistrer':'Save','Retirer':'Remove','Remplacer':'Replace','OK':'OK','Nom de la période':'Period name','Nom':'Last name','Prénom':'First name','Supprimer':'Delete','Supprimer cette période et ses créneaux ?':'Delete this period and its slots?','Aucun créneau pour l’instant. Ajoute le premier avec le bouton ci-dessous.':'No slot yet. Add the first one with the button below.'});
 addT('ar',{'Plus':'المزيد','Navigation principale':'التنقل الرئيسي','Liste des élèves à importer':'قائمة التلاميذ للاستيراد','Cours en cours':'حصة جارية','Prochain cours':'الحصة القادمة','Choisir ce cours':'اختيار هذه الحصة','Ajouter un créneau':'إضافة حصة','Période affichée':'الفترة المعروضة','En cours':'الحالية','Toutes':'الكل','Alerte':'تنبيه','Zone sensible':'منطقة حساسة','Supprimer la classe efface aussi ses élèves, ses appels et ses notes. Fais d’abord une sauvegarde (Plus > Export).':'حذف القسم يمحو أيضًا تلاميذه وسجلات حضوره ونقاطه. أنشئ نسخة احتياطية أولًا (المزيد > تصدير).','Nouveau nom de la classe':'الاسم الجديد للقسم','Modifier l’élève':'تعديل التلميذ','Retirer cet élève de la classe ?':'إزالة هذا التلميذ من القسم؟','Enregistrer':'حفظ','Retirer':'إزالة','Remplacer':'استبدال','OK':'موافق','Nom de la période':'اسم الفترة','Nom':'اللقب','Prénom':'الاسم','Supprimer':'حذف','Supprimer cette période et ses créneaux ?':'حذف هذه الفترة وحصصها؟','Aucun créneau pour l’instant. Ajoute le premier avec le bouton ci-dessous.':'لا توجد حصص بعد. أضف الأولى بالزر أدناه.'});
+addT('en',{'Que faire de l’appel déjà saisi ?':'What should happen to the roll call you entered?','Déplacer cet appel':'Move this roll call','Commencer un nouvel appel':'Start a new roll call','sans séance':'no session'});
+addT('ar',{'Que faire de l’appel déjà saisi ?':'ماذا نفعل بالحضور المسجل؟','Déplacer cet appel':'نقل هذا التسجيل','Commencer un nouvel appel':'بدء تسجيل جديد','sans séance':'بدون حصة'});
+[['Envoi…','Sending…','جارٍ الإرسال…'],['Sur cet appareil, à envoyer','On this device, to be sent','محفوظ على الجهاز، في انتظار الإرسال'],
+['Pas de réseau : tes saisies sont gardées sur cet appareil et seront envoyées plus tard.','No network: your entries are kept on this device and will be sent later.','لا توجد شبكة: بياناتك محفوظة على هذا الجهاز وسترسل لاحقًا.'],
+['Modifié aussi sur un autre appareil : la saisie de cet appareil a été gardée.','Also changed on another device: the entry from this device was kept.','تم التعديل على جهاز آخر أيضًا: احتُفظ بما أُدخل على هذا الجهاز.'],
+['Des saisies ne sont pas encore envoyées','Some entries have not been sent yet','بعض البيانات لم ترسل بعد'],['Si tu te déconnectes maintenant, elles seront effacées.','If you log out now, they will be erased.','إذا خرجت الآن فسيتم مسحها.'],
+['Effacer et se déconnecter','Erase and log out','مسح وخروج'],['Déconnexion impossible sans réseau.','Cannot log out without network.','تعذر تسجيل الخروج دون شبكة.']].forEach(([f,a,b])=>{DICT.en[f]=a;DICT.ar[f]=b});
 const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 const RAPPELS=[[5,'5 min avant'],[10,'10 min avant'],[15,'15 min avant'],[30,'30 min avant'],[60,'1 h avant']];
 let eid='',pst='';
@@ -810,6 +931,24 @@ function vEdt(){
 function vClasses(){
  const x=vClasses0();
  return D.classes.length&&cl(sc)?x+`<div class="card"><b>Zone sensible</b><p class="mut">Supprimer la classe efface aussi ses élèves, ses appels et ses notes. Fais d’abord une sauvegarde (Plus > Export).</p><button id="delc" class="dng" style="width:100%">Supprimer la classe</button></div>`:x;
+}
+/* --- Appel : changement de séance ou de date --- */
+const marked=r=>!!r&&Object.values(r.st).some(x=>x.s);
+async function switchAppel(date,ses){
+ if(date==cur.date&&ses==cur.ses)return;
+ const from=key(),to=cur.cls+'|'+date+'|'+ses;
+ if(marked(D.records[from])&&!marked(D.records[to])){
+  const label=(d,x)=>fd(d)+' · '+(x||tr('sans séance'));
+  const r=await askDlg({t:'Que faire de l’appel déjà saisi ?',msg:label(cur.date,cur.ses)+'  →  '+label(date,ses),ok:'Déplacer cet appel',alt:'Commencer un nouvel appel'});
+  if(!r){keep();return}
+  const old=D.records[from];
+  if(r!=='alt'&&old){
+   D.records[to]={...old,k:to,date,ses};delete D.records[from];
+   if(ses&&!D.sessions.includes(ses))D.sessions.push(ses);
+   save();
+  }
+ }
+ cur.date=date;cur.ses=ses;unl.clear();keep();
 }
 /* --- Appel : cours en cours / prochain cours d'après l'Horaire --- */
 const hmNow=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
@@ -945,7 +1084,7 @@ document.addEventListener('click',async e=>{
  if(d.ed){const s=cl(sc).students.find(x=>x.id==d.ed);const r=await askDlg({t:'Modifier l’élève',fields:[['Nom',s.n],['Prénom',s.p]],ok:'Enregistrer'});if(!r)return;const n=r[0],p=r[1];if(n.trim())s.n=n.trim();s.p=p.trim();save();render();return}
  if(d.rm){const s=cl(sc).students.find(x=>x.id==d.rm);if(await askDlg({t:'Retirer cet élève de la classe ?',msg:s.n+' '+s.p,ok:'Retirer',danger:1})){cl(sc).students=cl(sc).students.filter(x=>x.id!=d.rm);save();render()}return}
  if(b.id=='csv'){const c=cl(sc),L=[['Date','Séance','Classe','Nom','Prénom','Statut','Commentaire'].map(tr)];recs(sc,from,to).forEach(r=>sorted(c).forEach(s=>{const x=r.st[s.id]||{};L.push([r.date,r.ses,c.name,s.n,s.p,tr(LAB[x.s]||''),x.c||''])}));
-  dl(new Blob(['\ufeff'+L.map(l=>l.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'presences_'+c.name+'.csv');return}
+  csvFile(L,'presences_'+c.name+'.csv');return}
  if(b.id=='pdf'){const c=cl(sc),{R,rows}=calc(c,from,to);
   $('#pr').innerHTML=`<h2>${esc(c.name)} – Feuille de présence</h2><p>${from||to?'Période : '+(from?fd(from):'début')+' au '+(to?fd(to):'aujourd’hui'):'Toutes les dates'}. P = présent, A = absent, R = retard, J = absent justifié.</p><table><tr><th>Élève${R.map(r=>`<th>${fd(r.date).slice(0,5)}<br>${esc(r.ses)}`).join('')}<th>Abs.<th>Ret.<th>Taux</tr>${rows.map(o=>`<tr><td>${esc(o.s.n+' '+o.s.p)}${R.map(r=>`<td>${(r.st[o.s.id]||{}).s||''}`).join('')}<td>${o.A+o.J}<td>${o.R}<td>${o.taux==null?'':o.taux+'%'}</tr>`).join('')}</table>`;
   applyLang($('#pr'));print();return}
@@ -957,30 +1096,39 @@ document.addEventListener('change',async e=>{
   else if(i=='th'){theme=hasOwn(THEMES,t.value)?t.value:'light';store('presences_theme',theme);applyTheme();const c=$('#cp');if(c){c.hidden=theme!='custom';c.open=theme=='custom'}}
   else if(i=='c-page'||i=='c-acc'){}
   else if(i=='ac'){cur.cls=t.value;unl.clear();render()}
- else if(i=='ad'){cur.date=t.value||today();unl.clear();render()}
- else if(i=='as'){cur.ses=t.value.trim();unl.clear();render()}
+ else if(t.classList.contains('cm'))sendNow();
+ else if(i=='ad'){const v=t.value||today();if(v>='2000')switchAppel(v,cur.ses)}
+ else if(i=='as')switchAppel(cur.date,t.value.trim());
  else if(i=='sc'){sc=t.value;render()}
  else if(i=='ff'){from=t.value;render()}
  else if(i=='ft'){to=t.value;render()}
  else if(i=='seuil'){D.seuil=Math.max(1,+t.value||1);save();render()}
  else if(i=='fi'&&t.files[0]){const f=t.files[0];readFile(f,x=>{if(x.includes('\ufffd'))readFile(f,y=>{$('#imp').value=y},'windows-1252');else $('#imp').value=x})}
- else if(i=='rs'&&t.files[0]){readFile(t.files[0],async x=>{try{const n=JSON.parse(x);if(!Array.isArray(n.classes))throw 0;if(await askDlg({t:'Remplacer toutes les données actuelles par cette sauvegarde ?',ok:'Remplacer',danger:1})){D=n;D.sessions=D.sessions||[];D.seuil=D.seuil||3;D.evals=D.evals||[];save();sc='';render()}}catch(err){toast('Ce fichier n’est pas une sauvegarde valide.')}})}
+ else if(i=='rs'&&t.files[0]){readFile(t.files[0],async x=>{try{const n=JSON.parse(x);if(!Array.isArray(n.classes))throw 0;if(await askDlg({t:'Remplacer toutes les données actuelles par cette sauvegarde ?',ok:'Remplacer',danger:1})){D=norm(n);save();sc='';render()}}catch(err){toast('Ce fichier n’est pas une sauvegarde valide.')}})}
 });
 document.addEventListener('input',e=>{
- if(e.target.classList.contains('cm')){const x=rec().st[e.target.dataset.sid];if(x){x.c=e.target.value;save()}}
+ if(e.target.classList.contains('cm')){const x=rec().st[e.target.dataset.sid];if(x){x.c=e.target.value;saveSoon()}}
 });
 document.addEventListener('keydown',e=>{if(e.key!='Enter')return;const i=e.target.id;if(i=='pw'&&mode=='login'||i=='pw2')doAuth();else if(i=='np2')newPw()});
 ['click','touchstart','keydown'].forEach(v=>document.addEventListener(v,()=>{if(user&&ready)bump()},true));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
-window.addEventListener('online',flush);setInterval(()=>{if(dirty)flush()},20000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sendNow();else sync(true)});
+window.addEventListener('pagehide',sendNow);
+window.addEventListener('online',()=>{warned=false;sync(true)});setInterval(()=>{if(dirty&&!tmo)sync()},20000);
 if(sb){
  sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>{
   booted=true;
   if(ev=='PASSWORD_RECOVERY'){mode='recover';user=ses&&ses.user;render();return}
-  if(ses&&ses.user){if(!user||user.id!=ses.user.id){user=ses.user;if(mode!='recover')loadData();else render()}}
-  else{user=null;ready=false;D=blank();tab=prevTab='appel';nform=null;nimp=null;ntxt='';nmat='';nev='';nsub='saisie';clearTimeout(idle);$('#pr').innerHTML='';if(mode!='recover')mode='login';render()}
+  if(ses&&ses.user){if(!user||user.id!=ses.user.id){user=ses.user;if(mode!='recover')loadData();else render()}else if(ev=='TOKEN_REFRESHED')sync(true)}
+  else{
+   /* pas de session mais le compte est toujours mémorisé : on est simplement hors ligne */
+   const u=ev!='SIGNED_OUT'&&stored();
+   if(u){if(!user){user=u;loadData()}return}
+   /* déconnexion : on efface la copie de l'appareil, sauf saisies non envoyées (coupure subie) */
+   if(user&&(leaving||!dirty)){const id=user.id;idb('readwrite',s=>s.delete(id)).catch(()=>{})}
+   clearTimeout(tmo);tmo=0;dirty=leaving=false;base=blank();ver=0;sst='ok';user=null;ready=false;D=blank();tab=prevTab='appel';nform=null;nimp=null;ntxt='';nmat='';nev='';nsub='saisie';clearTimeout(idle);$('#pr').innerHTML='';if(mode!='recover')mode='login';render()}
  },0)});
  setTimeout(()=>{if(!booted){booted=true;render()}},4000);
+ const u=mode!='recover'&&stored();if(u){user=u;booted=true;loadData()}
 }
 render();
 </script></body></html>
