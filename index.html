@@ -598,7 +598,7 @@ const cfgOk=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL)&&SUPAB
 /* aucune requête ne reste bloquée plus de 20 s sur un réseau faible */
 const tfetch=(u,o={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),2e4);return fetch(u,{...o,signal:o.signal||c.signal}).finally(()=>clearTimeout(t))};
 const sb=cfgOk?supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:tfetch}}):null;
-let user=null,ready=false,booted=false,mode=/type=recovery/.test(location.hash)?'recover':'login',lastEm='',lerr='',dirty=false,sst='ok',idle;
+let user=null,ready=false,booted=false,mode=/type=recovery/.test(location.hash)?'recover':'login',lastEm='',lerr='',dirty=false,sst='ok';
 const home=()=>location.origin+location.pathname;
 const ERR={'Invalid login credentials':'Email ou mot de passe incorrect.','Email not confirmed':'Confirme d’abord ton email : ouvre le message reçu et clique sur le lien.','User already registered':'Un compte existe déjà avec cet email. Connecte-toi.'};
 const NET='Connexion au serveur impossible. Vérifie ta connexion internet, ouvre l’appli depuis ton lien Netlify (pas depuis un aperçu ou un fichier reçu) et vérifie que ton projet Supabase n’est pas en pause.';
@@ -712,9 +712,8 @@ const save=()=>{clearTimeout(tmo);tmo=0;mark();sync()};
 const saveSoon=()=>{mark();clearTimeout(tmo);tmo=setTimeout(save,1500)};
 /* envoi immédiat de ce qui attend (sortie du champ, appli mise en arrière-plan, fermeture) */
 const sendNow=()=>{if(tmo)save()};
-const bump=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(dirty){bump();return}sb.auth.signOut()},288e5)};
 function start(){
- sc='';cur={cls:'',date:today(),ses:''};ready=true;warned=false;sst=dirty?'local':'ok';autoPick();render();bump();deepLink();pushSync();
+ sc='';cur={cls:'',date:today(),ses:''};ready=true;warned=false;sst=dirty?'local':'ok';autoPick();render();deepLink();pushSync();
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
 async function loadData(){
@@ -1110,7 +1109,6 @@ document.addEventListener('input',e=>{
  if(e.target.classList.contains('cm')){const x=rec().st[e.target.dataset.sid];if(x){x.c=e.target.value;saveSoon()}}
 });
 document.addEventListener('keydown',e=>{if(e.key!='Enter')return;const i=e.target.id;if(i=='pw'&&mode=='login'||i=='pw2')doAuth();else if(i=='np2')newPw()});
-['click','touchstart','keydown'].forEach(v=>document.addEventListener(v,()=>{if(user&&ready)bump()},true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sendNow();else sync(true)});
 window.addEventListener('pagehide',sendNow);
 window.addEventListener('online',()=>{warned=false;sync(true)});setInterval(()=>{if(dirty&&!tmo)sync()},20000);
@@ -1125,7 +1123,7 @@ if(sb){
    if(u){if(!user){user=u;loadData()}return}
    /* déconnexion : on efface la copie de l'appareil, sauf saisies non envoyées (coupure subie) */
    if(user&&(leaving||!dirty)){const id=user.id;idb('readwrite',s=>s.delete(id)).catch(()=>{})}
-   clearTimeout(tmo);tmo=0;dirty=leaving=false;base=blank();ver=0;sst='ok';user=null;ready=false;D=blank();tab=prevTab='appel';nform=null;nimp=null;ntxt='';nmat='';nev='';nsub='saisie';clearTimeout(idle);$('#pr').innerHTML='';if(mode!='recover')mode='login';render()}
+   clearTimeout(tmo);tmo=0;dirty=leaving=false;base=blank();ver=0;sst='ok';user=null;ready=false;D=blank();tab=prevTab='appel';nform=null;nimp=null;ntxt='';nmat='';nev='';nsub='saisie';$('#pr').innerHTML='';if(mode!='recover')mode='login';render()}
  },0)});
  setTimeout(()=>{if(!booted){booted=true;render()}},4000);
  const u=mode!='recover'&&stored();if(u){user=u;booted=true;loadData()}
