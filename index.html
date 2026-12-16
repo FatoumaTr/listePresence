@@ -380,13 +380,26 @@ function readNote(v,max){
  const x=+m[1].replace(',','.');return x>=0&&x<=max?Math.round(x*100)/100:null;
 }
 const showNote=x=>x==null||x===''?'':x=='ABS'?'ABS':num(x);
+/* collège / lycée : moyenne façon bulletin, sauf si le professeur choisit la pondérée ; élémentaire : pondérée */
+const calcOf=c=>levelOf(c)!='sec'?'pond':c.calc=='pond'?'pond':'bulletin';
+/* moyenne sur 20 pondérée par les coefficients ; ABS et vides ignorés */
+const avg=(E,id)=>{let t=0,k=0;E.forEach(e=>{const x=e.notes[id];if(typeof x=='number'){t+=x/e.max*20*e.coef;k+=e.coef}});return k?t/k:null};
+const r2=v=>v==null?null:Math.round(v*100)/100;
 function releve(){
- const c=cl(sc),E=evalsOf();
- const rows=sorted(c).map(s=>{let t=0,k=0;E.forEach(e=>{const x=e.notes[s.id];if(typeof x=='number'){t+=x/e.max*20*e.coef;k+=e.coef}});return{s,moy:k?Math.round(t/k*100)/100:null,rang:null}});
- const m=rows.filter(o=>o.moy!=null).map(o=>o.moy);
- rows.forEach(o=>{if(o.moy!=null)o.rang=1+m.filter(x=>x>o.moy).length});
- return{c,E,rows,moy:m.length?m.reduce((a,b)=>a+b,0)/m.length:null,min:m.length?Math.min(...m):null,max:m.length?Math.max(...m):null,ok:m.filter(x=>x>=10).length,n:m.length};
+ const c=cl(sc),E=evalsOf(),bul=calcOf(c)=='bulletin';
+ const DV=E.filter(e=>typeOf(e)!='composition'),CP=E.filter(e=>typeOf(e)=='composition');
+ const rows=sorted(c).map(s=>{
+  if(!bul)return{s,moy:r2(avg(E,s.id)),rang:null};
+  const d=avg(DV,s.id),cp=avg(CP,s.id),m=d!=null&&cp!=null?(d+cp)/2:d??cp;
+  return{s,dev:r2(d),compo:r2(cp),moy:r2(m),prov:m!=null&&(d==null||cp==null),rang:null};
+ });
+ /* rang et statistiques : sur les moyennes complètes dès qu'il y en a */
+ let R=rows.filter(o=>o.moy!=null&&!o.prov);if(!R.length)R=rows.filter(o=>o.moy!=null);
+ const m=R.map(o=>o.moy);
+ R.forEach(o=>o.rang=1+m.filter(x=>x>o.moy).length);
+ return{c,E:bul?[...DV,...CP]:E,DV,CP,bul,rows,moy:m.length?m.reduce((a,b)=>a+b,0)/m.length:null,min:m.length?Math.min(...m):null,max:m.length?Math.max(...m):null,ok:m.filter(x=>x>=10).length,n:m.length};
 }
+const RULE={bulletin:'Moyenne = (moyenne des devoirs + composition) ÷ 2. Une moyenne « provisoire » n’a pas ses deux parties et n’est pas classée avec les autres.',pond:'Moyenne sur 20, pondérée par les coefficients. Les ABS et les notes vides ne comptent pas.'};
 const count=e=>cl(e.cls).students.filter(s=>e.notes[s.id]!=null).length;
 const countTxt=e=>count(e)+' / '+cl(e.cls).students.length+' notes saisies';
 
@@ -409,10 +422,13 @@ function vReleve(E){
  if(!E.length)return `<div class="card"><p>Aucune note pour cette sélection.</p></div>`;
  const r=releve(),f=v=>v==null?'—':num(v);
  return `<div class="card">Moyenne de la classe : <b>${f(r.moy)}</b><br><span class="mut">Plus forte : ${f(r.max)} · Plus faible : ${f(r.min)}</span><br><span class="mut">${r.ok} / ${r.n} avec la moyenne</span></div>
- <div class="card" style="overflow:auto">${nTable(r)}<p class="mut">Moyenne sur 20, pondérée par les coefficients. Les ABS et les notes vides ne comptent pas.</p></div>
+ <div class="card" style="overflow:auto">${nTable(r)}<p class="mut">${RULE[r.bul?'bulletin':'pond']}</p>${levelOf(r.c)=='sec'?`<label>Calcul de la moyenne<select id="n-calc"><option value="bulletin" ${r.bul?'selected':''}>Bulletin : (devoirs + composition) ÷ 2</option><option value="pond" ${r.bul?'':'selected'}>Pondérée par les coefficients</option></select></label>`:''}</div>
  <div class="card"><b>Exporter les notes</b><button class="big" id="n-pdf">Créer le PDF des notes</button><button class="big" id="n-csv">Télécharger en Excel / CSV</button></div>`;
 }
-const nTable=r=>`<table><tr><th>Élève${r.E.map(e=>`<th><span>${esc(e.titre)}</span><br><small>/${e.max} · ×${num(e.coef)}</small>`).join('')}<th>Moy. /20<th>Rang</tr>${r.rows.map(o=>`<tr class="${o.moy!=null&&o.moy<10?'al':''}"><td>${esc(o.s.n)} ${esc(o.s.p)}${r.E.map(e=>`<td>${showNote(e.notes[o.s.id])||'—'}`).join('')}<td><b>${o.moy==null?'—':num(o.moy)}</b><td>${o.rang||'—'}</tr>`).join('')}</table>`;
+const nTable=r=>{
+ const head=e=>`<th><span>${esc(e.titre)}</span><br><small>/${e.max} · ×${num(e.coef)}</small>`,note=(o,e)=>`<td>${showNote(e.notes[o.s.id])||'—'}`,v=x=>`<td>${x==null?'—':num(x)}`;
+ return `<table><tr><th>Élève${r.bul?r.DV.map(head).join('')+'<th>Devoirs /20'+r.CP.map(head).join(''):r.E.map(head).join('')}<th>Moy. /20<th>Rang</tr>${r.rows.map(o=>`<tr class="${o.moy!=null&&o.moy<10?'al':''}"><td>${esc(o.s.n)} ${esc(o.s.p)}${r.bul?r.DV.map(e=>note(o,e)).join('')+v(o.dev)+r.CP.map(e=>note(o,e)).join(''):r.E.map(e=>note(o,e)).join('')}<td><b>${o.moy==null?'—':num(o.moy)}</b>${o.prov?'<br><small>provisoire</small>':''}<td>${o.rang||'—'}</tr>`).join('')}</table>`;
+};
 function vImport(E){
  if(!E.length)return `<div class="card"><p>Crée d’abord l’évaluation qui recevra les notes.</p></div>`;
  const e=curEv(),c=cl(sc);
@@ -550,9 +566,15 @@ document.addEventListener('click',async ev=>{
  if(i=='n-apply'){applyImport();return}
  if(i=='n-drop'){nimp=null;ntxt='';keep();return}
  if(i=='n-model'){const e=curEv(),c=cl(sc);csvFile([[tr('Nom'),tr('Prénom'),'Note'],...sorted(c).map(s=>[s.n,s.p,''])],'notes_a_remplir_'+c.name+'_'+e.mat+'_'+e.titre+'.csv');return}
- if(i=='n-csv'){const r=releve();csvFile([[tr('Classe'),r.c.name],[tr('Matière'),nmat],[tr('Période'),tr(nper)],[],[tr('Nom'),tr('Prénom'),...r.E.map(e=>e.titre),tr('Moy. /20'),tr('Rang')],[tr('Note sur'),'',...r.E.map(e=>e.max)],[tr('Coefficient'),'',...r.E.map(e=>num(e.coef))],...r.rows.map(o=>[o.s.n,o.s.p,...r.E.map(e=>showNote(e.notes[o.s.id])),o.moy==null?'':num(o.moy),o.rang||''])],'notes_'+r.c.name+'_'+nmat+'_'+nper+'.csv');return}
+ if(i=='n-csv'){const r=releve(),v=x=>x==null?'':num(x),note=(o,e)=>showNote(e.notes[o.s.id]);
+  /* colonnes : devoirs, moyenne des devoirs, composition (façon bulletin) ou toutes les notes */
+  const cols=f=>r.bul?[...r.DV.map(f.e),f.dev,...r.CP.map(f.e),f.cp]:r.E.map(f.e);
+  csvFile([[tr('Classe'),r.c.name],[tr('Matière'),nmat],[tr('Période'),tr(nper)],[],
+   [tr('Nom'),tr('Prénom'),...cols({e:e=>e.titre,dev:tr('Devoirs /20'),cp:tr('Compo. /20')}),tr('Moy. /20'),tr('Rang'),...(r.bul?[tr('Mention')]:[])],
+   [tr('Note sur'),'',...cols({e:e=>e.max,dev:20,cp:20})],[tr('Coefficient'),'',...cols({e:e=>num(e.coef),dev:'',cp:''})],
+   ...r.rows.map(o=>[o.s.n,o.s.p,...cols({e:e=>note(o,e),dev:v(o.dev),cp:v(o.compo)}),v(o.moy),o.rang||'',...(r.bul?[o.prov?tr('provisoire'):'']:[])])],'notes_'+r.c.name+'_'+nmat+'_'+nper+'.csv');return}
  if(i=='n-pdf'){const r=releve(),f=v=>v==null?'—':num(v);
-  $('#pr').innerHTML=`<h2><span>Relevé de notes</span> – ${esc(r.c.name)}</h2><p><span>Matière</span> : <b>${esc(nmat)}</b> · <span>${nper}</span></p>${nTable(r)}<p><span>Moyenne de la classe :</span> <b>${f(r.moy)}</b></p><p><span>Plus forte : ${f(r.max)} · Plus faible : ${f(r.min)}</span></p>`;
+  $('#pr').innerHTML=`<h2><span>Relevé de notes</span> – ${esc(r.c.name)}</h2><p><span>Matière</span> : <b>${esc(nmat)}</b> · <span>${nper}</span></p>${nTable(r)}<p class="mut">${RULE[r.bul?'bulletin':'pond']}</p><p><span>Moyenne de la classe :</span> <b>${f(r.moy)}</b></p><p><span>Plus forte : ${f(r.max)} · Plus faible : ${f(r.min)}</span></p>`;
   applyLang($('#pr'));print()}
 });
 document.addEventListener('change',ev=>{
@@ -561,6 +583,7 @@ document.addEventListener('change',ev=>{
  if(t.classList.contains('npv')){if(nimp)nimp.found[t.dataset.npv]=t.value.trim()===''?'':readNote(t.value,curEv().max)??'';return}
  if(i=='sc'&&tab=='notes'){nform=null;nimp=null;ntxt='';keep()}
  else if(i=='n-level'||i=='n-level2'){if(t.value){cl(sc).niveau=t.value;save();keep()}}
+ else if(i=='n-calc'){cl(sc).calc=t.value;save();keep()}
  else if(i=='n-per'){nper=t.value;nform=null;nimp=null;keep()}
  else if(i=='n-fm'){nmat=t.value;nev='';nform=null;nimp=null;keep()}
  else if(i=='n-ev'){nev=t.value;nimp=null;keep()}
@@ -872,6 +895,9 @@ addT('ar',{'Que faire de l’appel déjà saisi ?':'ماذا نفعل بالحض
 ['Modifié aussi sur un autre appareil : la saisie de cet appareil a été gardée.','Also changed on another device: the entry from this device was kept.','تم التعديل على جهاز آخر أيضًا: احتُفظ بما أُدخل على هذا الجهاز.'],
 ['Des saisies ne sont pas encore envoyées','Some entries have not been sent yet','بعض البيانات لم ترسل بعد'],['Si tu te déconnectes maintenant, elles seront effacées.','If you log out now, they will be erased.','إذا خرجت الآن فسيتم مسحها.'],
 ['Effacer et se déconnecter','Erase and log out','مسح وخروج'],['Déconnexion impossible sans réseau.','Cannot log out without network.','تعذر تسجيل الخروج دون شبكة.']].forEach(([f,a,b])=>{DICT.en[f]=a;DICT.ar[f]=b});
+[['Calcul de la moyenne','Average calculation','طريقة حساب المعدل'],['Bulletin : (devoirs + composition) ÷ 2','Report card: (homework + exam) ÷ 2','الكشف: (الفروض + الاختبار) ÷ 2'],['Pondérée par les coefficients','Weighted by coefficients','مرجحة بالمعاملات'],
+[RULE.bulletin,'Average = (homework average + exam) ÷ 2. A “provisional” average lacks one of the two parts and is not ranked with the others.','المعدل = (معدل الفروض + الاختبار) ÷ 2. المعدل «المؤقت» ينقصه أحد الجزأين ولا يُرتَّب مع الآخرين.'],
+['Devoirs /20','Homework /20','الفروض /20'],['Compo. /20','Exam /20','الاختبار /20'],['provisoire','provisional','مؤقت'],['Mention','Note','ملاحظة']].forEach(([f,a,b])=>{DICT.en[f]=a;DICT.ar[f]=b});
 const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 const RAPPELS=[[5,'5 min avant'],[10,'10 min avant'],[15,'15 min avant'],[30,'30 min avant'],[60,'1 h avant']];
 let eid='',pst='';
