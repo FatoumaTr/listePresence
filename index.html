@@ -404,9 +404,9 @@ const count=e=>cl(e.cls).students.filter(s=>e.notes[s.id]!=null).length;
 const countTxt=e=>count(e)+' / '+cl(e.cls).students.length+' notes saisies';
 
 function vForm(){
- const e=nform.id?evals().find(x=>x.id==nform.id):null,v=e||{mat:nmat,date:today(),max:20,coef:1},t=e?typeOf(e):ntype;
+ const e=nform.id?evals().find(x=>x.id==nform.id):null,v=e||{mat:nform.autre?'':nmat,date:today(),max:20,coef:1},t=e?typeOf(e):ntype;
  return `<div class="card"><b><span>${e?'Modifier l’évaluation':'Nouvelle évaluation'}</span> : <span>${TYPES[t]}</span></b><p class="mut">${esc(cl(sc).name)} · <span>${nper}</span></p>
- <label>Matière<input id="n-mat" list="n-ml" value="${esc(v.mat)}" placeholder="ex. Mathématiques"></label><datalist id="n-ml">${[...new Set(evals().map(x=>x.mat))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+ ${e||!v.mat?`<label>Matière<input id="n-mat" list="n-ml" value="${esc(v.mat)}" placeholder="ex. Mathématiques"></label><datalist id="n-ml">${[...new Set(evals().map(x=>x.mat))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:`<p><span>Matière</span> : <b>${esc(v.mat)}</b></p><input type="hidden" id="n-mat" value="${esc(v.mat)}">`}
  <label>Date<input type="date" id="n-date" value="${v.date}"></label>
  <div class="row"><label>Note sur<input type="number" id="n-max" min="1" value="${v.max}"></label><label>Coefficient<input type="number" id="n-coef" min="0.5" step="0.5" value="${v.coef}"></label></div>
  <div class="row"><button id="n-ok" class="big">Enregistrer</button><button id="n-cancel" style="margin:8px 0">Annuler</button></div></div>`;
@@ -453,7 +453,7 @@ function vNotes(){
  const M=matsOf();if(!M.some(m=>low(m)==low(nmat)))nmat=M[0]||'';
  const all=evalsOf(),E=all.filter(e=>typeOf(e)==ntype);if(!E.some(e=>e.id==nev))nev=E.length?E[E.length-1].id:'';
  if(nform)return vForm();
- let h=`<div class="card">${head}<div class="row"><label>Période<select id="n-per">${L.per.map(p=>`<option value="${p}" ${p==nper?'selected':''}>${p}</option>`).join('')}</select></label><label>Matière<select id="n-fm" ${M.length?'':'disabled'}>${M.length?M.map(m=>`<option value="${esc(m)}" ${m==nmat?'selected':''}>${esc(m)}</option>`).join(''):'<option value="">—</option>'}</select></label></div></div>`;
+ let h=`<div class="card">${head}<div class="row"><label>Période<select id="n-per">${L.per.map(p=>`<option value="${p}" ${p==nper?'selected':''}>${p}</option>`).join('')}</select></label>${M.length?`<label>Matière<select id="n-fm">${M.map(m=>`<option value="${esc(m)}" ${m==nmat?'selected':''}>${esc(m)}</option>`).join('')}<option value="+">+ Autre matière</option></select></label>`:''}</div></div>`;
  h+=`<div class="seg seg3">${[['saisie','Saisie'],['releve','Relevé'],['import','Importer']].map(([k,t])=>`<button data-nv="${k}" class="${nsub==k?'on':''}">${t}</button>`).join('')}</div>`;
  if(nsub=='releve')return h+vReleve(all);
  h+=`<div class="card"><div class="types">${L.types.map(k=>`<button data-nt="${k}" class="${k==ntype?'on':''}">${TYPES[k]}</button>`).join('')}</div>${E.length>1?`<label>Choisir<select id="n-ev">${E.map(e=>`<option value="${e.id}" ${e.id==nev?'selected':''}>${esc(e.titre)} (${fd(e.date)})</option>`).join('')}</select></label>`:''}${ntype=='composition'&&E.length?'':'<button class="big" id="n-new">Ajouter une note</button>'}</div>`;
@@ -585,7 +585,7 @@ document.addEventListener('change',ev=>{
  else if(i=='n-level'||i=='n-level2'){if(t.value){cl(sc).niveau=t.value;save();keep()}}
  else if(i=='n-calc'){cl(sc).calc=t.value;save();keep()}
  else if(i=='n-per'){nper=t.value;nform=null;nimp=null;keep()}
- else if(i=='n-fm'){nmat=t.value;nev='';nform=null;nimp=null;keep()}
+ else if(i=='n-fm'){if(t.value=='+')nform={autre:true};else{nmat=t.value;nev='';nform=null}nimp=null;keep()}
  else if(i=='n-ev'){nev=t.value;nimp=null;keep()}
  else if(i=='n-text')ntxt=t.value;
  else if(i=='n-file'&&t.files[0])importFile(t.files[0]);
@@ -803,7 +803,7 @@ const loadUI=()=>`<div class="auth">${brand('Karnet',lerr?esc(lerr):'Chargement�
 const cfgUI=()=>`<div class="auth">${brand('Karnet',window.supabase?'Configuration à terminer : ouvre le fichier et remplis SUPABASE_URL et SUPABASE_KEY tout en haut.':'Impossible de charger le service en ligne. Vérifie ta connexion internet.')}</div>`;
 let prevTab='appel';
 const topbar=()=>{if(tab!='param')prevTab=tab;return `<div class="top"><b class="brand">Karnet</b><span id="ss">${ssText()}</span><button id="set" data-t="${tab=='param'?prevTab:'param'}">${tab=='param'?'Retour':'Paramètres'}</button></div>`};
-const vParam=()=>`<div class="card"><b>Apparence</b><label>Thème${themeSel()}</label><label>Langue${langSel()}</label></div>${colorUI()}
+const vParam=()=>horaireUI()+`<div class="card"><b>Apparence</b><label>Thème${themeSel()}</label><label>Langue${langSel()}</label></div>${colorUI()}
 <div class="card"><b>Mon compte</b><p class="mut">${esc(user.email)}</p><button id="lk" style="width:100%">Se déconnecter</button></div>`;
 function render0(){
  if(!sb){$('#nv').innerHTML='';$('#m').innerHTML=cfgUI();return}
@@ -898,6 +898,7 @@ addT('ar',{'Que faire de l’appel déjà saisi ?':'ماذا نفعل بالحض
 [['Calcul de la moyenne','Average calculation','طريقة حساب المعدل'],['Bulletin : (devoirs + composition) ÷ 2','Report card: (homework + exam) ÷ 2','الكشف: (الفروض + الاختبار) ÷ 2'],['Pondérée par les coefficients','Weighted by coefficients','مرجحة بالمعاملات'],
 [RULE.bulletin,'Average = (homework average + exam) ÷ 2. A “provisional” average lacks one of the two parts and is not ranked with the others.','المعدل = (معدل الفروض + الاختبار) ÷ 2. المعدل «المؤقت» ينقصه أحد الجزأين ولا يُرتَّب مع الآخرين.'],
 ['Devoirs /20','Homework /20','الفروض /20'],['Compo. /20','Exam /20','الاختبار /20'],['provisoire','provisional','مؤقت'],['Mention','Note','ملاحظة']].forEach(([f,a,b])=>{DICT.en[f]=a;DICT.ar[f]=b});
+[['Emploi du temps','Timetable','استعمال الزمن'],['Régler les rappels et les périodes','Set reminders and periods','ضبط التذكيرات والفترات'],['+ Autre matière','+ Another subject','+ مادة أخرى']].forEach(([f,a,b])=>{DICT.en[f]=a;DICT.ar[f]=b});
 const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 const RAPPELS=[[5,'5 min avant'],[10,'10 min avant'],[15,'15 min avant'],[30,'30 min avant'],[60,'1 h avant']];
 let eid='',pst='';
@@ -924,13 +925,20 @@ function pcard(){
  ${pst=='on'?'<button id="rm-test" style="width:100%;margin:6px 0">Envoyer un rappel test</button><button id="rm-off" class="dng" style="width:100%">Désactiver les rappels</button>':''}</div>`;
 }
 let efilt='now',eform=false;
+/* réglages de l'emploi du temps, affichés dans Paramètres */
+function horaireUI(){
+ const E=edt();setTimeout(pushRefresh,0);
+ return `<h2 style="font-size:1.05rem;margin:16px 4px 4px">Emploi du temps</h2>`+pcard()+`<div class="card"><b>Périodes</b><p class="mut">Si ton emploi du temps change selon la période (semestre ou trimestre), crée tes périodes avec leurs dates, puis choisis la période de chaque créneau. Sinon, garde « Toute l’année ».</p>
+ ${E.sems.map(m=>`<div class="li"><span>${esc(m.nom)} · ${fd(m.debut)} → ${fd(m.fin)}</span><button class="dng" data-esx="${m.id}">Supprimer</button></div>`).join('')}
+ <input id="e-sn" list="e-snl" maxlength="40" autocomplete="off" placeholder="ex. Semestre 1 ou Trimestre 2" aria-label="Nom de la période"><datalist id="e-snl"><option value="Semestre 1"><option value="Semestre 2"><option value="Trimestre 1"><option value="Trimestre 2"><option value="Trimestre 3"></datalist><div class="row"><label>Du<input type="date" id="e-sd"></label><label>Au<input type="date" id="e-sf"></label></div>
+ <button class="big" id="e-sadd">Ajouter la période</button></div>`;
+}
 function vEdt(){
  if(!D.classes.length)return none;
  const E=edt(),t=today(),ts=todaySlots(),ed=(eid&&E.slots.find(s=>s.id==eid))||{};
  const ecoles=[...new Set(E.slots.map(s=>s.ec).filter(Boolean))];
  const hasP=E.sems.length>0,f=hasP?efilt:'';
  const shown=s=>f==''||(f=='now'?slotOn(s,t):(!s.sem||s.sem==f));
- setTimeout(pushRefresh,0);
  let h=`<div class="card"><b>Aujourd’hui</b> <span class="mut">${esc(tr(JOURS[dow(t)]))} ${fd(t)}</span>${ts.length?ts.map(s=>`<div class="li"><span>${slotLine(s)}</span><button data-eg="${s.id}">Faire l’appel</button></div>`).join(''):'<p class="mut">Pas de cours aujourd’hui.</p>'}</div>`;
  if(hasP)h+=`<div class="card"><label>Période affichée<select id="e-flt"><option value="now" ${f=='now'?'selected':''}>En cours</option><option value="" ${f==''?'selected':''}>Toutes</option>${E.sems.map(m=>`<option value="${m.id}" ${f==m.id?'selected':''}>${esc(m.nom)}</option>`).join('')}</select></label></div>`;
  const any=E.slots.some(shown);
@@ -945,11 +953,7 @@ function vEdt(){
  <label>Période<select id="e-p"><option value="">Toute l’année</option>${E.sems.map(m=>`<option value="${m.id}" ${m.id==(eid?ed.sem:(f&&f!='now'?f:''))?'selected':''}>${esc(m.nom)}</option>`).join('')}</select></label>
  <button class="big" id="e-add">${eid?'Enregistrer le créneau':'Ajouter le créneau'}</button><button id="e-cancel" style="width:100%">Annuler</button></div>`;
  }else h+=`<button class="big" id="e-new">Ajouter un créneau</button>`;
- h+=pcard();
- h+=`<div class="card"><b>Périodes</b><p class="mut">Si ton emploi du temps change selon la période (semestre ou trimestre), crée tes périodes avec leurs dates, puis choisis la période de chaque créneau. Sinon, garde « Toute l’année ».</p>
- ${E.sems.map(m=>`<div class="li"><span>${esc(m.nom)} · ${fd(m.debut)} → ${fd(m.fin)}</span><button class="dng" data-esx="${m.id}">Supprimer</button></div>`).join('')}
- <input id="e-sn" list="e-snl" maxlength="40" autocomplete="off" placeholder="ex. Semestre 1 ou Trimestre 2" aria-label="Nom de la période"><datalist id="e-snl"><option value="Semestre 1"><option value="Semestre 2"><option value="Trimestre 1"><option value="Trimestre 2"><option value="Trimestre 3"></datalist><div class="row"><label>Du<input type="date" id="e-sd"></label><label>Au<input type="date" id="e-sf"></label></div>
- <button class="big" id="e-sadd">Ajouter la période</button></div>`;
+ h+=`<button data-t="param" style="width:100%;margin-top:8px">Régler les rappels et les périodes</button>`;
  return h;
 }
 
