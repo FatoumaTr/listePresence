@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
       const { error: dup } = await sb.from("push_sent").insert({ user_id: sub.user_id, k });
       if (dup) continue; // déjà envoyé
       const cls = (data.classes ?? []).find((c: any) => c.id === due.slot.cls);
-      const body = [due.slot.mat, cls?.name, due.slot.ec].filter(Boolean).join(" · ");
+      const body = [due.slot.mat, cls?.name, cls?.ecole || due.slot.ec].filter(Boolean).join(" · ");
       const ses = (due.slot.mat ? due.slot.mat + " " : "") + due.slot.d;
       const payload = JSON.stringify({
         title: (TITLE[sub.lang] ?? TITLE.fr)(due.rap, due.slot.d),

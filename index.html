@@ -60,6 +60,7 @@ input.bad{border:2px solid var(--A)}
 #cp{text-align:start}#cp[hidden]{display:none}#cp summary{cursor:pointer;min-height:32px;font-weight:700}input[type=color]{padding:4px;cursor:pointer}
 .auth h1{text-align:center}.logo{max-width:100%;height:auto;background:#fff;border-radius:6px}
 #pr{display:none}
+.wa{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--acc);border-radius:10px;color:var(--link);font-weight:700;text-decoration:none}
 /* ===== Présentation : sobre, à plat, lignes et tableaux ===== */
 body{font:16px/1.45 "Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:68px}
 main{max-width:720px;padding:0 12px 16px}
@@ -298,7 +299,10 @@ const unl=new Set();let tab='appel',cur={cls:'',date:today(),ses:''},sc='',from=
 const cl=id=>D.classes.find(c=>c.id==id);
 const sorted=c=>[...c.students].sort((a,b)=>(a.n+' '+a.p).localeCompare(b.n+' '+b.p,'fr'));
 const key=()=>cur.cls+'|'+cur.date+'|'+cur.ses;
-const opts=v=>D.classes.map(c=>`<option value="${c.id}" ${c.id==v?'selected':''}>${esc(c.name)}</option>`).join('');
+const schools=()=>[...new Set([...D.classes.map(c=>c.ecole),...((D.edt&&D.edt.slots)||[]).map(s=>s.ec)].filter(Boolean))];
+/* deux classes du même nom sont distinguées par leur école */
+const cname=c=>c.ecole&&D.classes.some(x=>x!==c&&x.name==c.name)?c.name+' · '+c.ecole:c.name;
+const opts=v=>D.classes.map(c=>`<option value="${c.id}" ${c.id==v?'selected':''}>${esc(cname(c))}</option>`).join('');
 const none=`<div class="card"><p>Commence par créer une classe dans l’onglet <b>Classes</b>.</p></div>`;
 const rec=()=>D.records[key()]||(D.records[key()]={k:key(),cls:cur.cls,date:cur.date,ses:cur.ses,st:{}});
 const recs=(c,f,t)=>Object.values(D.records).filter(r=>r.cls==c&&(!f||r.date>=f)&&(!t||r.date<=t)).sort((a,b)=>(a.date+a.ses).localeCompare(b.date+b.ses));
@@ -338,18 +342,19 @@ function vClasses0(){
  if(!D.classes.length)return h;
  if(!cl(sc))sc=D.classes[0].id;
  const c=cl(sc);
- return h+`<div class="card"><label>Classe<select id="sc">${opts(sc)}</select></label>${levelOf(c)?`<p class="mut">${LEVELS[levelOf(c)].nom}</p>`:''}<button id="renc" style="width:100%">Renommer</button></div>
+ return h+`<div class="card"><label>Classe<select id="sc">${opts(sc)}</select></label><label>Niveau${levelSel('c-level',levelOf(c),evals().some(e=>e.cls==c.id))}</label>${evals().some(e=>e.cls==c.id)?'<p class="mut">Le niveau ne change plus dès que la classe a des notes.</p>':''}
+  <label>École<input id="c-ecole" list="c-el" maxlength="60" autocomplete="off" value="${esc(c.ecole||'')}" placeholder="ex. Lycée de Thiès"></label><datalist id="c-el">${schools().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><button id="renc" style="width:100%">Renommer</button></div>
  <div class="card"><b>Ajouter un élève</b><div class="row"><input id="sn" placeholder="Nom"><input id="sp" placeholder="Prénom"></div><button id="adds" class="big">Ajouter</button></div>
  <div class="card"><b>Importer une liste</b><p class="mut">Colle une liste (un élève par ligne : Nom Prénom), par exemple copiée depuis Excel, ou choisis un fichier CSV.</p><textarea id="imp" rows="4" aria-label="Liste des élèves à importer"></textarea><div class="row"><button id="doimp" class="big">Importer</button><label class="btn">Fichier CSV<input type="file" id="fi" accept=".csv,.txt" hidden></label></div></div>
  <div class="card"><b>${c.students.length} élève(s)</b>${sorted(c).map(s=>`<div class="li"><span>${esc(s.n)} ${esc(s.p)}</span><span><button data-ed="${s.id}">Modifier</button><button class="dng" data-rm="${s.id}">Retirer</button></span></div>`).join('')}</div>`;
 }
 function vExp(){
- if(!D.classes.length)return `${none}<div class="card"><b>Restaurer une sauvegarde</b><label class="btn" style="display:block;text-align:center;padding:12px">Choisir un fichier<input type="file" id="rs" accept=".json" hidden></label></div>`;
+ if(!D.classes.length)return `${none}<div class="card"><b>Restaurer une sauvegarde</b><label class="btn" style="display:block;text-align:center;padding:12px">Choisir un fichier<input type="file" id="rs" accept=".json" hidden></label></div><div class="card"><b>Copies automatiques</b><p class="mut">Karnet garde l’état de tes données au début de chaque jour modifié, pendant 14 jours. Il faut du réseau.</p><button id="hl" style="width:100%">Voir les copies</button><div id="hlist"></div></div>`;
  if(!cl(sc))sc=D.classes[0].id;
  return filt()+`<div class="card"><b>Exporter la liste</b><p class="mut">Laisse les dates vides pour tout exporter. Le CSV s’ouvre dans Excel ; pour le PDF, choisis « Enregistrer au format PDF » dans la fenêtre d’impression.</p>
  <button class="big" id="csv">Télécharger en Excel / CSV</button><button class="big" id="pdf">Créer le PDF (tableau de présence)</button></div>
  <div class="card"><b>Sauvegarde de toutes tes données</b><p class="mut">Tes données sont déjà enregistrées en ligne : cette copie est un plus de précaution. Ce fichier n’est pas protégé : garde-le en lieu sûr.</p>
- <div class="row"><button id="bk">Sauvegarder</button><label class="btn">Restaurer<input type="file" id="rs" accept=".json" hidden></label></div></div>`;
+ <div class="row"><button id="bk">Sauvegarder</button><label class="btn">Restaurer<input type="file" id="rs" accept=".json" hidden></label></div></div><div class="card"><b>Copies automatiques</b><p class="mut">Karnet garde l’état de tes données au début de chaque jour modifié, pendant 14 jours. Il faut du réseau.</p><button id="hl" style="width:100%">Voir les copies</button><div id="hlist"></div></div>`;
 }
 /* ===== NOTES ===== */
 const LEVELS={elem:{nom:'Élémentaire',per:['Trimestre 1','Trimestre 2','Trimestre 3'],types:['devoir','controle','composition']},sec:{nom:'Collège / Lycée',per:['Semestre 1','Semestre 2'],types:['devoir','composition']}};
@@ -363,7 +368,7 @@ function nextTitle(type,mat,skip){
  let n=1;while(L.some(x=>low(x.titre)==low(TYPES[type]+' '+n)))n++;return TYPES[type]+' '+n;
 }
 const levelSel=(id,v,dis)=>`<select id="${id}" aria-label="Niveau" ${dis?'disabled':''}><option value="">Niveau…</option>${Object.keys(LEVELS).map(k=>`<option value="${k}" ${k==v?'selected':''}>${LEVELS[k].nom}</option>`).join('')}</select>`;
-let ntype='devoir',nper='Semestre 1',nmat='',nev='',nsub='saisie',nform=null,nimp=null,ntxt='';
+let perChosen=false,ntype='devoir',nper='Semestre 1',nmat='',nev='',nsub='saisie',nform=null,nimp=null,ntxt='';
 const evals=()=>Array.isArray(D.evals)?D.evals:(D.evals=[]);
 const low=s=>String(s||'').trim().toLocaleLowerCase('fr');
 const num=v=>String(Math.round(v*100)/100).replace('.',',');
@@ -406,7 +411,7 @@ const countTxt=e=>count(e)+' / '+cl(e.cls).students.length+' notes saisies';
 function vForm(){
  const e=nform.id?evals().find(x=>x.id==nform.id):null,v=e||{mat:nform.autre?'':nmat,date:today(),max:20,coef:1},t=e?typeOf(e):ntype;
  return `<div class="card"><b><span>${e?'Modifier l’évaluation':'Nouvelle évaluation'}</span> : <span>${TYPES[t]}</span></b><p class="mut">${esc(cl(sc).name)} · <span>${nper}</span></p>
- ${e||!v.mat?`<label>Matière<input id="n-mat" list="n-ml" value="${esc(v.mat)}" placeholder="ex. Mathématiques"></label><datalist id="n-ml">${[...new Set(evals().map(x=>x.mat))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:`<p><span>Matière</span> : <b>${esc(v.mat)}</b></p><input type="hidden" id="n-mat" value="${esc(v.mat)}">`}
+ ${e||!v.mat?`<label>Matière<input id="n-mat" list="n-ml" value="${esc(v.mat||(nform.autre?'':subjectOf(sc)))}" placeholder="ex. Mathématiques"></label><datalist id="n-ml">${[...new Set(evals().map(x=>x.mat))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:`<p><span>Matière</span> : <b>${esc(v.mat)}</b></p><input type="hidden" id="n-mat" value="${esc(v.mat)}">`}
  <label>Date<input type="date" id="n-date" value="${v.date}"></label>
  <div class="row"><label>Note sur<input type="number" id="n-max" min="1" value="${v.max}"></label><label>Coefficient<input type="number" id="n-coef" min="0.5" step="0.5" value="${v.coef}"></label></div>
  <div class="row"><button id="n-ok" class="big">Enregistrer</button><button id="n-cancel" style="margin:8px 0">Annuler</button></div></div>`;
@@ -442,13 +447,19 @@ function vImport(E){
  }
  return h;
 }
+/* période en cours d'après Paramètres ; sinon la dernière qui a des notes */
+function periodNow(L){
+ const t=today(),m=edt().sems.find(m=>m.debut<=t&&t<=m.fin&&L.per.some(p=>low(p)==low(m.nom)));
+ if(m)return L.per.find(p=>low(p)==low(m.nom));
+ return [...L.per].reverse().find(p=>evals().some(e=>e.cls==sc&&e.per==p))||L.per[0];
+}
 function vNotes(){
  if(!D.classes.length)return none;
  if(!cl(sc))sc=D.classes[0].id;
  const lv=levelOf(cl(sc)),head=`<label>Classe<select id="sc">${opts(sc)}</select></label>`;
  if(!lv)return `<div class="card">${head}<label>Niveau de cette classe${levelSel('n-level','')}</label><p class="mut">Choisis le niveau pour saisir les notes.</p></div>`;
  const L=LEVELS[lv];
- if(!L.per.includes(nper))nper=L.per[0];
+ if(!perChosen||!L.per.includes(nper)){nper=periodNow(L);perChosen=false}
  if(!L.types.includes(ntype))ntype=L.types[0];
  const M=matsOf();if(!M.some(m=>low(m)==low(nmat)))nmat=M[0]||'';
  const all=evalsOf(),E=all.filter(e=>typeOf(e)==ntype);if(!E.some(e=>e.id==nev))nev=E.length?E[E.length-1].id:'';
@@ -550,6 +561,18 @@ function applyImport(){
  if(n)save();nimp=null;ntxt='';nsub='saisie';keep();toast(n+' note(s) importée(s).',4000,1);
 }
 /* --- Export --- */
+async function showCopies(){
+ const{data,error}=await sb.from('app_data_history').select('day').eq('user_id',user.id).order('day',{ascending:false});
+ const box=$('#hlist');if(!box)return;
+ if(error){toast(isNet(error.message)?'Il faut du réseau pour voir les copies.':'Les copies automatiques ne sont pas encore installées.');return}
+ box.innerHTML=data.length?data.map(x=>`<div class="li"><span>${fd(x.day)}</span><button data-hr="${x.day}">Restaurer</button></div>`).join(''):'<p class="mut">Aucune copie pour le moment.</p>';applyLang(box);
+}
+async function restoreCopy(day){
+ const{data,error}=await sb.from('app_data_history').select('data').eq('user_id',user.id).eq('day',day).maybeSingle();
+ if(error||!data){toast('Il faut du réseau pour voir les copies.');return}
+ if(!await askDlg({t:'Remplacer toutes les données actuelles par cette copie ?',msg:fd(day),ok:'Remplacer',danger:1}))return;
+ D=norm(data.data);save();sc='';render();toast('Copie restaurée.',3000,1);
+}
 function csvFile(L,name){dl(new Blob(['﻿'+L.map(l=>l.map(v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),name.replace(/[\\/:*?"<>|]+/g,'-'))}
 
 document.addEventListener('click',async ev=>{
@@ -557,7 +580,9 @@ document.addEventListener('click',async ev=>{
  if(d.nv){nsub=d.nv;keep();return}
  if(d.nt){ntype=d.nt;nev='';nimp=null;ntxt='';keep();return}
  if(d.nabs){const e=curEv(),f=b.previousElementSibling;f.value='ABS';f.classList.remove('bad');setNote(e,d.nabs,'ABS');return}
- if(i=='n-new'){nform={};keep();return}
+ if(i=='hl'){showCopies();return}
+  if(d.hr){restoreCopy(d.hr);return}
+  if(i=='n-new'){nform={};keep();return}
  if(i=='n-edit'){nform={id:nev};keep();return}
  if(i=='n-cancel'){nform=null;keep();return}
  if(i=='n-ok'){saveEval();return}
@@ -581,10 +606,13 @@ document.addEventListener('change',ev=>{
  const t=ev.target,i=t.id;if(!user)return;
  if(t.classList.contains('nin')){const e=curEv();if(!e){keep();return}const x=readNote(t.value,e.max);t.classList.toggle('bad',x===null);if(x===null)return toast('Note invalide. Écris un nombre entre 0 et le maximum, ou ABS.');t.value=showNote(x);setNote(e,t.dataset.nsid,x);return}
  if(t.classList.contains('npv')){if(nimp)nimp.found[t.dataset.npv]=t.value.trim()===''?'':readNote(t.value,curEv().max)??'';return}
- if(i=='sc'&&tab=='notes'){nform=null;nimp=null;ntxt='';keep()}
+ if(i=='sc'&&tab=='notes'){perChosen=false;nform=null;nimp=null;ntxt='';keep()}
  else if(i=='n-level'||i=='n-level2'){if(t.value){cl(sc).niveau=t.value;save();keep()}}
+ else if(i=='c-level'){if(t.value){cl(sc).niveau=t.value;perChosen=false;save();keep()}}
+ else if(i=='c-ecole'){cl(sc).ecole=t.value.trim();save()}
+ else if(i=='e-c'){const c=cl(t.value),f=$('#e-s'),m=$('#e-m');if(f){f.value=c&&c.ecole||'';$('#e-sw').hidden=!!(c&&c.ecole)}if(m&&!m.value)m.value=subjectOf(t.value)}
  else if(i=='n-calc'){cl(sc).calc=t.value;save();keep()}
- else if(i=='n-per'){nper=t.value;nform=null;nimp=null;keep()}
+ else if(i=='n-per'){nper=t.value;perChosen=true;nform=null;nimp=null;keep()}
  else if(i=='n-fm'){if(t.value=='+')nform={autre:true};else{nmat=t.value;nev='';nform=null}nimp=null;keep()}
  else if(i=='n-ev'){nev=t.value;nimp=null;keep()}
  else if(i=='n-text')ntxt=t.value;
@@ -804,7 +832,7 @@ const cfgUI=()=>`<div class="auth">${brand('Karnet',window.supabase?'Configurati
 let prevTab='appel';
 const topbar=()=>{if(tab!='param')prevTab=tab;return `<div class="top"><b class="brand">Karnet</b><span id="ss">${ssText()}</span><button id="set" data-t="${tab=='param'?prevTab:'param'}">${tab=='param'?'Retour':'Paramètres'}</button></div>`};
 const vParam=()=>horaireUI()+`<div class="card"><b>Apparence</b><label>Thème${themeSel()}</label><label>Langue${langSel()}</label></div>${colorUI()}
-<div class="card"><b>Mon compte</b><p class="mut">${esc(user.email)}</p><button id="lk" style="width:100%">Se déconnecter</button></div>`;
+<div class="card"><b>Mon compte</b><p class="mut">${esc(user.email)}</p><button id="lk" style="width:100%">Se déconnecter</button></div><div class="card"><b>Une question ?</b><p class="mut">Écris-nous sur WhatsApp.</p><a class="wa" href="${waHref()}" target="_blank" rel="noopener">Nous écrire sur WhatsApp</a></div>`;
 function render0(){
  if(!sb){$('#nv').innerHTML='';$('#m').innerHTML=cfgUI();return}
  if(!booted||(user&&!ready&&mode!='recover')){$('#nv').innerHTML='';$('#m').innerHTML=loadUI();return}
@@ -829,7 +857,7 @@ const vPlus=()=>`<div class="card menu"><button data-t="hist">${ic('hist')}<span
 function askDlg(o){return new Promise(res=>{
  const d=document.createElement('dialog');d.className='dlg';d.setAttribute('aria-labelledby','dl-t');
  const F=o.fields||(o.input!==undefined?[['',o.input]]:[]);
- d.innerHTML=`<h2 id="dl-t">${esc(tr(o.t))}</h2>${o.msg?`<p>${esc(tr(o.msg))}</p>`:''}${F.map((f,i)=>`<label>${f[0]?esc(tr(f[0])):''}<input data-f="${i}" value="${esc(f[1])}" autocomplete="off" ${f[0]?'':'aria-labelledby="dl-t"'}></label>`).join('')}<div class="row${o.alt?' col':''}"><button type="button" data-r="no">${esc(tr('Annuler'))}</button><button type="button" data-r="ok" class="${o.danger?'dng':'big'}" style="${o.danger?'border-color:var(--A)':'margin:0'}">${esc(tr(o.ok||'OK'))}</button>${o.alt?`<button type="button" data-r="alt">${esc(tr(o.alt))}</button>`:''}</div>`;
+ d.innerHTML=`<h2 id="dl-t">${esc(tr(o.t))}</h2>${o.msg?`<p>${esc(tr(o.msg))}</p>`:''}${F.map((f,i)=>`<label>${f[0]?esc(tr(f[0])):''}<input data-f="${i}" type="${(o.types||[])[i]||'text'}" value="${esc(f[1])}" autocomplete="off" ${f[0]?'':'aria-labelledby="dl-t"'}></label>`).join('')}<div class="row${o.alt?' col':''}"><button type="button" data-r="no">${esc(tr('Annuler'))}</button><button type="button" data-r="ok" class="${o.danger?'dng':'big'}" style="${o.danger?'border-color:var(--A)':'margin:0'}">${esc(tr(o.ok||'OK'))}</button>${o.alt?`<button type="button" data-r="alt">${esc(tr(o.alt))}</button>`:''}</div>`;
  const fin=v=>{try{d.close()}catch(_){}d.remove();res(v)};
  d.addEventListener('click',e=>{const r=e.target.closest('button');if(!r)return;if(r.dataset.r=='ok')fin(F.length?[...d.querySelectorAll('input')].map(i=>i.value):true);else if(r.dataset.r=='alt')fin('alt');else if(r.dataset.r=='no')fin(F.length?null:false)});
  d.addEventListener('cancel',e=>{e.preventDefault();fin(F.length?null:false)});
@@ -899,6 +927,12 @@ addT('ar',{'Que faire de l’appel déjà saisi ?':'ماذا نفعل بالحض
 [RULE.bulletin,'Average = (homework average + exam) ÷ 2. A “provisional” average lacks one of the two parts and is not ranked with the others.','المعدل = (معدل الفروض + الاختبار) ÷ 2. المعدل «المؤقت» ينقصه أحد الجزأين ولا يُرتَّب مع الآخرين.'],
 ['Devoirs /20','Homework /20','الفروض /20'],['Compo. /20','Exam /20','الاختبار /20'],['provisoire','provisional','مؤقت'],['Mention','Note','ملاحظة']].forEach(([f,a,b])=>{DICT.en[f]=a;DICT.ar[f]=b});
 [['Emploi du temps','Timetable','استعمال الزمن'],['Régler les rappels et les périodes','Set reminders and periods','ضبط التذكيرات والفترات'],['+ Autre matière','+ Another subject','+ مادة أخرى']].forEach(([f,a,b])=>{DICT.en[f]=a;DICT.ar[f]=b});
+const WHATSAPP='221781736565';      /* ton numéro WhatsApp : indicatif pays + numéro, sans + ni espaces */
+const waHref=()=>'https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent({fr:'Bonjour, je vous écris à propos de Karnet : ',en:'Hello, I am writing about Karnet: ',ar:'مرحبا، أكتب إليكم بخصوص Karnet: '}[lang]||'');
+Object.assign(DICT.en,{'Une question ?':'A question?','Écris-nous sur WhatsApp.':'Write to us on WhatsApp.','Nous écrire sur WhatsApp':'Message us on WhatsApp'});
+Object.assign(DICT.ar,{'Une question ?':'هل لديك سؤال؟','Écris-nous sur WhatsApp.':'راسلنا عبر واتساب.','Nous écrire sur WhatsApp':'راسلنا عبر واتساب'});
+addT('en',Object.fromEntries([['Déjà dans la classe :','Already in the class:','موجودون في القسم:'],['Le niveau ne change plus dès que la classe a des notes.','The level is locked once the class has marks.','لا يتغير المستوى بعد إدخال النقاط.'],['École','School','المؤسسة'],['Ce créneau chevauche un autre cours. L’enregistrer quand même ?','This slot overlaps another class. Save it anyway?','هذه الحصة تتداخل مع حصة أخرى. حفظها رغم ذلك؟'],['Modifier la période','Edit period','تعديل الفترة'],['Nom de la période','Period name','اسم الفترة'],['Erreur de date ?','Wrong date?','خطأ في التاريخ؟'],['Copies automatiques','Automatic copies','نسخ تلقائية'],['Karnet garde l’état de tes données au début de chaque jour modifié, pendant 14 jours. Il faut du réseau.','Karnet keeps your data as it was at the start of each day with changes, for 14 days. Network required.','يحتفظ Karnet بحالة بياناتك في بداية كل يوم تم فيه تعديل، لمدة 14 يومًا. يلزم اتصال بالشبكة.'],['Voir les copies','Show copies','عرض النسخ'],['Restaurer','Restore','استعادة'],['Aucune copie pour le moment.','No copy yet.','لا توجد نسخة بعد.'],['Il faut du réseau pour voir les copies.','Network is required to see the copies.','يلزم اتصال لعرض النسخ.'],['Les copies automatiques ne sont pas encore installées.','Automatic copies are not installed yet.','النسخ التلقائية غير مثبتة بعد.'],['Remplacer toutes les données actuelles par cette copie ?','Replace all current data with this copy?','استبدال كل البيانات الحالية بهذه النسخة؟'],['Copie restaurée.','Copy restored.','تمت الاستعادة.']].map(x=>[x[0],x[1]])));addT('ar',Object.fromEntries([['Déjà dans la classe :','Already in the class:','موجودون في القسم:'],['Le niveau ne change plus dès que la classe a des notes.','The level is locked once the class has marks.','لا يتغير المستوى بعد إدخال النقاط.'],['École','School','المؤسسة'],['Ce créneau chevauche un autre cours. L’enregistrer quand même ?','This slot overlaps another class. Save it anyway?','هذه الحصة تتداخل مع حصة أخرى. حفظها رغم ذلك؟'],['Modifier la période','Edit period','تعديل الفترة'],['Nom de la période','Period name','اسم الفترة'],['Erreur de date ?','Wrong date?','خطأ في التاريخ؟'],['Copies automatiques','Automatic copies','نسخ تلقائية'],['Karnet garde l’état de tes données au début de chaque jour modifié, pendant 14 jours. Il faut du réseau.','Karnet keeps your data as it was at the start of each day with changes, for 14 days. Network required.','يحتفظ Karnet بحالة بياناتك في بداية كل يوم تم فيه تعديل، لمدة 14 يومًا. يلزم اتصال بالشبكة.'],['Voir les copies','Show copies','عرض النسخ'],['Restaurer','Restore','استعادة'],['Aucune copie pour le moment.','No copy yet.','لا توجد نسخة بعد.'],['Il faut du réseau pour voir les copies.','Network is required to see the copies.','يلزم اتصال لعرض النسخ.'],['Les copies automatiques ne sont pas encore installées.','Automatic copies are not installed yet.','النسخ التلقائية غير مثبتة بعد.'],['Remplacer toutes les données actuelles par cette copie ?','Replace all current data with this copy?','استبدال كل البيانات الحالية بهذه النسخة؟'],['Copie restaurée.','Copy restored.','تمت الاستعادة.']].map(x=>[x[0],x[2]])));
+RULES.push([/^Déplacer ici l’appel du (.*)$/,{en:'Move the roll call of $1 here',ar:'انقل تسجيل $1 إلى هنا'}]);
 const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 const RAPPELS=[[5,'5 min avant'],[10,'10 min avant'],[15,'15 min avant'],[30,'30 min avant'],[60,'1 h avant']];
 let eid='',pst='';
@@ -907,7 +941,9 @@ const dow=date=>(new Date(date+'T12:00:00').getDay()+6)%7;
 const slotOn=(s,date)=>{if(!s.sem)return true;const m=edt().sems.find(x=>x.id==s.sem);return !!m&&(!m.debut||date>=m.debut)&&(!m.fin||date<=m.fin)};
 const todaySlots=()=>{const t=today(),d=dow(t);return edt().slots.filter(s=>s.j==d&&slotOn(s,t)).sort((a,b)=>a.d.localeCompare(b.d))};
 const semName=id=>{const m=edt().sems.find(x=>x.id==id);return m?m.nom:''};
-const slotLine=s=>{const c=cl(s.cls);return `<b>${esc(s.d)}–${esc(s.f)}</b> · ${esc(c?c.name:'?')}${s.ec?' · '+esc(s.ec):''}${s.mat?' · '+esc(s.mat):''}`};
+/* matière déjà connue pour une classe (créneaux puis notes), pour ne pas la redemander */
+const subjectOf=id=>(edt().slots.find(s=>s.cls==id&&s.mat)||{}).mat||(evals().find(e=>e.cls==id)||{}).mat||'';
+const slotLine=s=>{const c=cl(s.cls),ec=c&&c.ecole||s.ec;return `<b>${esc(s.d)}–${esc(s.f)}</b> · ${esc(c?c.name:'?')}${ec?' · '+esc(ec):''}${s.mat?' · '+esc(s.mat):''}`};
 function goSlot(s){
  if(!s||!cl(s.cls))return;
  cur={cls:s.cls,date:today(),ses:(s.mat?s.mat+' ':'')+s.d};unl.clear();tab='appel';render();scrollTo(0,0);
@@ -929,7 +965,7 @@ let efilt='now',eform=false;
 function horaireUI(){
  const E=edt();setTimeout(pushRefresh,0);
  return `<h2 style="font-size:1.05rem;margin:16px 4px 4px">Emploi du temps</h2>`+pcard()+`<div class="card"><b>Périodes</b><p class="mut">Si ton emploi du temps change selon la période (semestre ou trimestre), crée tes périodes avec leurs dates, puis choisis la période de chaque créneau. Sinon, garde « Toute l’année ».</p>
- ${E.sems.map(m=>`<div class="li"><span>${esc(m.nom)} · ${fd(m.debut)} → ${fd(m.fin)}</span><button class="dng" data-esx="${m.id}">Supprimer</button></div>`).join('')}
+ ${E.sems.map(m=>`<div class="li"><span>${esc(m.nom)} · ${fd(m.debut)} → ${fd(m.fin)}</span><span><button data-esm="${m.id}">Modifier</button><button class="dng" data-esx="${m.id}">Supprimer</button></span></div>`).join('')}
  <input id="e-sn" list="e-snl" maxlength="40" autocomplete="off" placeholder="ex. Semestre 1 ou Trimestre 2" aria-label="Nom de la période"><datalist id="e-snl"><option value="Semestre 1"><option value="Semestre 2"><option value="Trimestre 1"><option value="Trimestre 2"><option value="Trimestre 3"></datalist><div class="row"><label>Du<input type="date" id="e-sd"></label><label>Au<input type="date" id="e-sf"></label></div>
  <button class="big" id="e-sadd">Ajouter la période</button></div>`;
 }
@@ -944,12 +980,13 @@ function vEdt(){
  const any=E.slots.some(shown);
  h+=any?JOURS.map((j,i)=>{const L=E.slots.filter(s=>s.j==i&&shown(s)).sort((a,b)=>a.d.localeCompare(b.d));return L.length?`<div class="card"><b>${j}</b>${L.map(s=>`<div class="li slot"><span>${slotLine(s)}${s.sem?`<br><span class="mut">${esc(semName(s.sem))}</span>`:''}</span><span class="nbox"><button data-ee="${s.id}">Modifier</button><button class="dng" data-ex="${s.id}">Supprimer</button></span></div>`).join('')}</div>`:''}).join(''):'<div class="card"><p class="mut">Aucun créneau pour l’instant. Ajoute le premier avec le bouton ci-dessous.</p></div>';
  if(eform){
+  const fc=cl(ed.cls)||D.classes[0];
   h+=`<div class="card" id="efm"><b>${eid?'Modifier le créneau':'Nouveau créneau'}</b>
  <label>Jour<select id="e-j">${JOURS.map((j,i)=>`<option value="${i}" ${i==(eid?ed.j:dow(t))?'selected':''}>${j}</option>`).join('')}</select></label>
  <div class="row"><label>Début<input type="time" id="e-d" value="${ed.d||'08:00'}"></label><label>Fin<input type="time" id="e-f" value="${ed.f||'10:00'}"></label></div>
- <label>Classe<select id="e-c">${opts(ed.cls||'')}</select></label>
- <label>École<input id="e-s" list="e-sl" maxlength="60" autocomplete="off" value="${esc(ed.ec||'')}" placeholder="ex. Lycée de Thiès"></label><datalist id="e-sl">${ecoles.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
- <label>Matière<input id="e-m" maxlength="40" autocomplete="off" value="${esc(ed.mat||'')}" placeholder="ex. Maths"></label>
+ <label>Classe<select id="e-c">${opts(fc.id)}</select></label>
+ <div id="e-sw" ${fc.ecole?'hidden':''}><label>École<input id="e-s" list="e-sl" maxlength="60" autocomplete="off" value="${esc(fc.ecole||ed.ec||'')}" placeholder="ex. Lycée de Thiès"></label></div><datalist id="e-sl">${schools().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+ <label>Matière<input id="e-m" maxlength="40" autocomplete="off" value="${esc(eid?ed.mat||'':subjectOf(fc.id))}" placeholder="ex. Maths"></label>
  <label>Période<select id="e-p"><option value="">Toute l’année</option>${E.sems.map(m=>`<option value="${m.id}" ${m.id==(eid?ed.sem:(f&&f!='now'?f:''))?'selected':''}>${esc(m.nom)}</option>`).join('')}</select></label>
  <button class="big" id="e-add">${eid?'Enregistrer le créneau':'Ajouter le créneau'}</button><button id="e-cancel" style="width:100%">Annuler</button></div>`;
  }else h+=`<button class="big" id="e-new">Ajouter un créneau</button>`;
@@ -963,10 +1000,15 @@ function vClasses(){
 }
 /* --- Appel : changement de séance ou de date --- */
 const marked=r=>!!r&&Object.values(r.st).some(x=>x.s);
+let moveFrom=null;
+/* appel saisi à la mauvaise date : un bouton discret permet de le déplacer */
+const moveUI=()=>moveFrom&&moveFrom.to==key()&&!marked(D.records[key()])&&marked(D.records[moveFrom.from])?`<div class="card"><p class="mut"><span>Erreur de date ?</span></p><button id="mvh" style="width:100%">Déplacer ici l’appel du ${fd(D.records[moveFrom.from].date)}</button></div>`:'';
 async function switchAppel(date,ses){
  if(date==cur.date&&ses==cur.ses)return;
  const from=key(),to=cur.cls+'|'+date+'|'+ses;
- if(marked(D.records[from])&&!marked(D.records[to])){
+ moveFrom=null;
+ if(date!=cur.date){if(marked(D.records[from])&&!marked(D.records[to]))moveFrom={from,to}}
+ else if(marked(D.records[from])&&!marked(D.records[to])){
   const label=(d,x)=>fd(d)+' · '+(x||tr('sans séance'));
   const r=await askDlg({t:'Que faire de l’appel déjà saisi ?',msg:label(cur.date,cur.ses)+'  →  '+label(date,ses),ok:'Déplacer cet appel',alt:'Commencer un nouvel appel'});
   if(!r){keep();return}
@@ -992,7 +1034,7 @@ function autoPick(){const x=nowSlot();if(x&&(x.now||x.soon))cur={cls:x.s.cls,dat
 function vAppel(){
  const x=nowSlot();let bn='';
  if(x&&(cur.cls!=x.s.cls||cur.ses!=slotSes(x.s)||cur.date!=today()))bn=`<div class="card"><b>${x.now?'Cours en cours':'Prochain cours'}</b><div class="li"><span>${slotLine(x.s)}</span><button data-eg="${x.s.id}">Choisir ce cours</button></div></div>`;
- return bn+vAppel0();
+ return bn+moveUI()+vAppel0();
 }
 
 /* --- notifications push (même appli fermée) --- */
@@ -1052,14 +1094,23 @@ document.addEventListener('click',async e=>{
   if(!cl(o.cls)){toast('Choisis une classe.');return}
   if(!/^\d\d:\d\d$/.test(o.d)||!/^\d\d:\d\d$/.test(o.f)){toast('Choisis l’heure de début et de fin.');return}
   if(o.f<=o.d){toast('L’heure de fin doit être après l’heure de début.');return}
-  if(eid&&E.slots.find(s=>s.id==eid)){Object.assign(E.slots.find(s=>s.id==eid),o);toast('Créneau modifié.',2500,1)}else{o.id=uid();E.slots.push(o);toast('Créneau ajouté.',2500,1)}
+  {const range=x=>{const m=E.sems.find(y=>y.id==x.sem);return m?[m.debut,m.fin]:['0000','9999']};
+    const hit=E.slots.find(x=>x.id!=eid&&+x.j==o.j&&x.d<o.f&&o.d<x.f&&range(x)[0]<=range(o)[1]&&range(o)[0]<=range(x)[1]);
+    if(hit&&!await askDlg({t:'Ce créneau chevauche un autre cours. L’enregistrer quand même ?',msg:hit.d+'–'+hit.f+' · '+((cl(hit.cls)||{}).name||''),ok:'Enregistrer'}))return}
+   {const c=cl(o.cls);if(c.ecole)o.ec=c.ecole;else if(o.ec)c.ecole=o.ec}
+   if(eid&&E.slots.find(s=>s.id==eid)){Object.assign(E.slots.find(s=>s.id==eid),o);toast('Créneau modifié.',2500,1)}else{o.id=uid();E.slots.push(o);toast('Créneau ajouté.',2500,1)}
   eid='';eform=false;save();render();return}
  if(b.id=='e-sadd'){
   const E=edt(),n=$('#e-sn').value.trim(),a=$('#e-sd').value,z=$('#e-sf').value;
   if(!n){toast('Écris le nom de la période.');return}
   if(!a||!z||z<a){toast('Choisis des dates valides pour la période.');return}
   E.sems.push({id:uid(),nom:n,debut:a,fin:z});save();render();toast('Période ajoutée.',2500,1);return}
- if(d.esx){if(await askDlg({t:'Supprimer cette période et ses créneaux ?',ok:'Supprimer',danger:1})){const E=edt();E.sems=E.sems.filter(m=>m.id!=d.esx);E.slots=E.slots.filter(s=>s.sem!=d.esx);eid='';save();render()}return}
+ if(d.esm){const m=edt().sems.find(x=>x.id==d.esm);if(!m)return;
+   const r=await askDlg({t:'Modifier la période',fields:[['Nom de la période',m.nom],['Du',m.debut],['Au',m.fin]],ok:'Enregistrer',types:['text','date','date']});if(!r)return;
+   const cur_=edt().sems.find(x=>x.id==d.esm),[n,a,z]=r.map(x=>x.trim());if(!cur_)return;
+   if(!n||!a||!z||z<a){toast('Choisis des dates valides pour la période.');return}
+   Object.assign(cur_,{nom:n,debut:a,fin:z});save();render();return}
+  if(d.esx){if(await askDlg({t:'Supprimer cette période et ses créneaux ?',ok:'Supprimer',danger:1})){const E=edt();E.sems=E.sems.filter(m=>m.id!=d.esx);E.slots=E.slots.filter(s=>s.sem!=d.esx);eid='';save();render()}return}
  if(b.id=='rm-on'){try{await pushOn();toast('Rappels activés sur cet appareil.',3000,1)}catch(err){toast('Impossible d’activer les rappels.')}pst='';pushRefresh();return}
  if(b.id=='rm-off'){try{await pushOff();toast('Rappels désactivés.',2500,1)}catch(err){toast('Impossible d’activer les rappels.')}pushRefresh();return}
  if(b.id=='rm-test'){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('Karnet',{body:tr('Ceci est un rappel de test. Tout fonctionne.'),icon:'karnet-192.png',badge:'karnet-192.png',tag:'karnet-test'})}catch(err){toast('Test impossible sur cet appareil.')}return}
@@ -1102,20 +1153,25 @@ document.addEventListener('click',async e=>{
  if(d.t){tab=d.t;render();scrollTo(0,0);return}
  if(d.mod){unl.add(d.mod);keep();return}
  if(d.s){const r=rec(),x=r.st[d.sid]||(r.st[d.sid]={});x.s=d.s;if(d.s=='P')delete x.c;unl.delete(d.sid);if(cur.ses&&!D.sessions.includes(cur.ses))D.sessions.push(cur.ses);save();keep();return}
- if(b.id=='allp'){const r=rec();cl(cur.cls).students.forEach(s=>{const x=r.st[s.id]||(r.st[s.id]={});if(!x.s)x.s='P'});if(cur.ses&&!D.sessions.includes(cur.ses))D.sessions.push(cur.ses);save();keep();return}
+ if(b.id=='mvh'){if(!moveFrom)return;const old=D.records[moveFrom.from];if(old){D.records[moveFrom.to]={...old,k:moveFrom.to,date:cur.date,ses:cur.ses};delete D.records[moveFrom.from];save()}moveFrom=null;unl.clear();keep();return}
+  if(b.id=='allp'){const r=rec();cl(cur.cls).students.forEach(s=>{const x=r.st[s.id]||(r.st[s.id]={});if(!x.s)x.s='P'});if(cur.ses&&!D.sessions.includes(cur.ses))D.sessions.push(cur.ses);save();keep();return}
  if(d.edr){const r=D.records[d.edr];cur={cls:r.cls,date:r.date,ses:r.ses};unl.clear();tab='appel';render();scrollTo(0,0);return}
  if(d.delr){if(await askDlg({t:'Supprimer cet appel ?',ok:'Supprimer',danger:1})){delete D.records[d.delr];save();render()}return}
  if(b.id=='addc'){const v=$('#nc').value.trim();if(!v){toast('Écris d’abord le nom de la classe.');$('#nc').focus();return}const nv=$('#nl').value;if(!nv){toast('Choisis le niveau de la classe.');return}const c={id:uid(),name:v,niveau:nv,students:[]};D.classes.push(c);sc=c.id;save();render();toast('Classe « '+v+' » créée.');return}
  if(b.id=='renc'){const r=await askDlg({t:'Nouveau nom de la classe',input:cl(sc).name,ok:'Enregistrer'}),v=r&&r[0];if(v&&v.trim()){cl(sc).name=v.trim();save();render()}return}
  if(b.id=='delc'){if(await askDlg({t:'Supprimer la classe, tous ses appels et ses notes ?',msg:cl(sc).name,ok:'Supprimer',danger:1})){D.evals=evals().filter(e=>e.cls!=sc);edt().slots=edt().slots.filter(s=>s.cls!=sc);D.classes=D.classes.filter(c=>c.id!=sc);Object.keys(D.records).forEach(k=>{if(D.records[k].cls==sc)delete D.records[k]});sc='';save();render()}return}
  if(b.id=='adds'){const n=$('#sn').value.trim(),p=$('#sp').value.trim();if(!n){toast('Écris au moins le nom de l’élève.');return}cl(sc).students.push({id:uid(),n,p});save();render();toast(n+' ajouté(e).');$('#sn').focus();return}
- if(b.id=='doimp'){const l=parse($('#imp').value);if(!l.length){toast('Rien à importer : colle d’abord une liste.');return}cl(sc).students.push(...l);save();render();toast(l.length+' élève(s) importé(s).');return}
+ if(b.id=='doimp'){const l=parse($('#imp').value);if(!l.length){toast('Rien à importer : colle d’abord une liste.');return}
+   const k=x=>words(x.n+' '+x.p).sort().join(' '),have={},skip=[];cl(sc).students.forEach(x=>have[k(x)]=(have[k(x)]||0)+1);
+   const add=l.filter(x=>{if(have[k(x)]){have[k(x)]--;skip.push((x.n+' '+x.p).trim());return false}return true});
+   if(add.length){cl(sc).students.push(...add);save()}render();
+   toast(add.length+' élève(s) importé(s).'+(skip.length?' '+tr('Déjà dans la classe :')+' '+skip.slice(0,5).join(', ')+(skip.length>5?'…':''):''),7000);return}
  if(d.ed){const s=cl(sc).students.find(x=>x.id==d.ed);const r=await askDlg({t:'Modifier l’élève',fields:[['Nom',s.n],['Prénom',s.p]],ok:'Enregistrer'});if(!r)return;const n=r[0],p=r[1];if(n.trim())s.n=n.trim();s.p=p.trim();save();render();return}
  if(d.rm){const s=cl(sc).students.find(x=>x.id==d.rm);if(await askDlg({t:'Retirer cet élève de la classe ?',msg:s.n+' '+s.p,ok:'Retirer',danger:1})){cl(sc).students=cl(sc).students.filter(x=>x.id!=d.rm);save();render()}return}
  if(b.id=='csv'){const c=cl(sc),L=[['Date','Séance','Classe','Nom','Prénom','Statut','Commentaire'].map(tr)];recs(sc,from,to).forEach(r=>sorted(c).forEach(s=>{const x=r.st[s.id]||{};L.push([r.date,r.ses,c.name,s.n,s.p,tr(LAB[x.s]||''),x.c||''])}));
   csvFile(L,'presences_'+c.name+'.csv');return}
  if(b.id=='pdf'){const c=cl(sc),{R,rows}=calc(c,from,to);
-  $('#pr').innerHTML=`<h2>${esc(c.name)} – Feuille de présence</h2><p>${from||to?'Période : '+(from?fd(from):'début')+' au '+(to?fd(to):'aujourd’hui'):'Toutes les dates'}. P = présent, A = absent, R = retard, J = absent justifié.</p><table><tr><th>Élève${R.map(r=>`<th>${fd(r.date).slice(0,5)}<br>${esc(r.ses)}`).join('')}<th>Abs.<th>Ret.<th>Taux</tr>${rows.map(o=>`<tr><td>${esc(o.s.n+' '+o.s.p)}${R.map(r=>`<td>${(r.st[o.s.id]||{}).s||''}`).join('')}<td>${o.A+o.J}<td>${o.R}<td>${o.taux==null?'':o.taux+'%'}</tr>`).join('')}</table>`;
+  $('#pr').innerHTML=`<h2>${esc(c.name)} – Feuille de présence</h2><p>${from||to?'Période : '+(from?fd(from):'début')+' au '+(to?fd(to):'aujourd’hui'):'Toutes les dates'}. P = présent, A = absent, R = retard, J = absent justifié.</p>${Array.from({length:Math.max(1,Math.ceil(R.length/12))},(_,n)=>{const P=R.slice(n*12,n*12+12),last=(n+1)*12>=R.length;return `<table><tr><th>Élève${P.map(r=>`<th>${fd(r.date).slice(0,5)}<br>${esc(r.ses)}`).join('')}${last?'<th>Abs.<th>Ret.<th>Taux':''}</tr>${rows.map(o=>`<tr><td>${esc(o.s.n+' '+o.s.p)}${P.map(r=>`<td>${(r.st[o.s.id]||{}).s||''}`).join('')}${last?`<td>${o.A+o.J}<td>${o.R}<td>${o.taux==null?'':o.taux+'%'}`:''}</tr>`).join('')}</table>`}).join('<br>')}`;
   applyLang($('#pr'));print();return}
  if(b.id=='bk'){dl(new Blob([JSON.stringify(D)],{type:'application/json'}),'sauvegarde-presences-'+today()+'.json')}
 });
